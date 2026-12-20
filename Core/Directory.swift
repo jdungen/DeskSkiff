@@ -314,6 +314,7 @@ enum Directory {
     for (const type of ['popstate','pageshow','change','resize','hashchange']) window.addEventListener(type,schedule,true);
     for (const type of ['pointerdown','keydown']) window.addEventListener(type,takeOver,true);
     window.__deskSkiffStop = () => {
+      delete window.__deskSkiffStop;
       clearTimeout(timer);
       observer.disconnect();
       for (const type of ['popstate','pageshow','change','resize','hashchange']) window.removeEventListener(type,schedule,true);

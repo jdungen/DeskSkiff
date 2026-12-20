@@ -71,6 +71,8 @@ auth=(-allowProvisioningUpdates -authenticationKeyPath "$ASC_PRIVATE_KEY_PATH"
       -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
 flags=()
 for arg in "${auth[@]}"; do flags+=("--xcodebuild-flag=$arg"); done
+# The run directory stays private. Mac apps and notices must be readable by all users.
+umask 022
 asc xcode archive --project DeskSkiff.xcodeproj --scheme DeskSkiff --configuration Release \
     --destination 'generic/platform=macOS' --archive-path "$archive_path" --source-provenance \
     --derived-data-path "$dest/DerivedData" --xcodebuild-flag=-disableAutomaticPackageResolution \
@@ -117,8 +119,20 @@ mkdir "$dest/package"
 ditto "$app" "$dest/package/DeskSkiff.app"
 cp LICENSE "$dest/package/LICENSE.txt"
 cp "$dest/DerivedData/SourcePackages/artifacts/sparkle/Sparkle/LICENSE" "$dest/package/Sparkle-LICENSE.txt"
+chmod -R u+rwX,go+rX,go-w "$dest/package"
 ditto -c -k "$dest/package" "$dest/$archive"
 ditto -x -k "$dest/$archive" "$dest/check"
+python3 - "$dest/check" <<'CHECK'
+from pathlib import Path
+import sys
+for entry in Path(sys.argv[1]).rglob("*"):
+    if entry.is_symlink():
+        continue
+    mode = entry.stat().st_mode
+    needed = 0o555 if entry.is_dir() or mode & 0o100 else 0o444
+    if mode & needed != needed or mode & 0o022:
+        sys.exit("Invalid distribution permissions on " + entry.name)
+CHECK
 python3 -B scripts/updates.py check --app "$dest/check/DeskSkiff.app"
 xcrun stapler validate "$dest/check/DeskSkiff.app"
 sign_feed --archive "$dest/$archive"
@@ -132,7 +146,7 @@ cmp "$feed" "$dest/download/appcast.xml"
 python3 -B scripts/updates.py verify --feed "$feed" --archive "$dest/download/$archive"
 check_source
 gh release edit "$tag" --repo "$repo" --draft=false --prerelease
-curl --proto '=https' --proto-redir '=https' -fsSL --retry 3 \
+curl --proto '=https' --proto-redir '=https' -fsSL --retry 5 --retry-all-errors --retry-max-time 90 \
     "https://github.com/$repo/releases/download/$tag/$archive" -o "$dest/public.zip"
 python3 -B scripts/updates.py verify --feed "$feed" --archive "$dest/public.zip"
 publish_feed "$tag"

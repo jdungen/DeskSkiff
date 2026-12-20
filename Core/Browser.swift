@@ -171,6 +171,8 @@ final class Browser: NSObject, WKNavigationDelegate, WKUIDelegate, NSWindowDeleg
         self.replaceDirectory = nil
         session = item
         note = "Opening \(item.name)…"
+        // An inline viewer keeps the same page. Retire its directory automation too.
+        _ = try? await web.evaluateJavaScript("window.__deskSkiffStop?.()", contentWorld: .defaultClient)
         web.removeFromSuperview()
         let replacement = Browser(sample: sample, remember: remember)
         replaceDirectory(replacement)
@@ -259,7 +261,7 @@ final class Browser: NSObject, WKNavigationDelegate, WKUIDelegate, NSWindowDeleg
         }
         let ticket = pageNumber
         Task { [weak self] in
-            guard let self, ticket == pageNumber, !loading else { return }
+            guard let self, ticket == pageNumber, !loading, session == nil else { return }
             do {
                 try await Directory.watch(web, sample: sample, ticket: ticket, visited: visited,
                                           enabled: enabled, manual: manual)

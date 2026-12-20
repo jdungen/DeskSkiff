@@ -302,6 +302,9 @@ extension ProbeTests {
         var viewer: Browser?
         original.replaceDirectory = { next = $0 }
         original.present = { viewer = $0 }
+        let watching = try await original.web.evaluateJavaScript(
+            "typeof window.__deskSkiffStop === 'function'", contentWorld: .defaultClient)
+        XCTAssertEqual(watching as? Bool, true)
         let ember = try XCTUnwrap(original.cards.first { $0.name == "Ember" })
         let web = original.web
         _ = try await web.evaluateJavaScript("""
@@ -313,6 +316,9 @@ extension ProbeTests {
         let session = try XCTUnwrap(viewer)
         XCTAssertTrue(session.web === web)
         XCTAssertEqual(session.session, ember)
+        let stopped = try await session.web.evaluateJavaScript(
+            "typeof window.__deskSkiffStop === 'undefined'", contentWorld: .defaultClient)
+        XCTAssertEqual(stopped as? Bool, true)
         let title = try await session.web.evaluateJavaScript("document.body.textContent")
         XCTAssertEqual(title as? String, "Inline desktop")
         let replacement = try XCTUnwrap(next)
