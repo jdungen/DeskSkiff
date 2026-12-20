@@ -7,16 +7,16 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <description>Signed macOS updates for DeskSkiff.</description>
     <sparkle:bundleIdentifier>com.omarshahine.DeskSkiff</sparkle:bundleIdentifier>
     <item>
-      <title>DeskSkiff 0.7.0 beta 12</title>
-      <link>https://github.com/omarshahine/DeskSkiff/releases/tag/v0.7.0-beta.12</link>
-      <pubDate>Sun, 20 Dec 2026 01:35:45 GMT</pubDate>
-      <sparkle:version>12</sparkle:version>
-      <sparkle:shortVersionString>0.7.0</sparkle:shortVersionString>
+      <title>DeskSkiff 0.7.1 beta 13</title>
+      <link>https://github.com/omarshahine/DeskSkiff/releases/tag/v0.7.1-beta.13</link>
+      <pubDate>Sun, 20 Dec 2026 02:19:05 GMT</pubDate>
+      <sparkle:version>13</sparkle:version>
+      <sparkle:shortVersionString>0.7.1</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-      <enclosure url="https://github.com/omarshahine/DeskSkiff/releases/download/v0.7.0-beta.12/DeskSkiff-0.7.0-12.zip" length="3593129" type="application/octet-stream" sparkle:edSignature="4cnDLD7UPXli1kh/H6kWRB8ndO1PxmO6AreY5HfCQw0bo9AGsHefakEL0sVsgyam8n4kawRAKAT9yVxgtvK6Dw=="></enclosure>
+      <enclosure url="https://github.com/omarshahine/DeskSkiff/releases/download/v0.7.1-beta.13/DeskSkiff-0.7.1-13.zip" length="3631239" type="application/octet-stream" sparkle:edSignature="t9R6eugYy4nTAMauX078ETJort/lMDfIWLmjd0ZL+AwyRxnIcpVGkCEE7N34JKWrl5azmIjeiTzgrUEzVEb5DA=="></enclosure>
     </item>
   </channel>
 </rss><!-- sparkle-signatures:
-edSignature: dPHJPfOaioCgxzt08eQPxr35Fn5Gn9bUrRcDZuSek779+zgWUoFIFE1slByOKYzV/opEDyRPW6I56561AL4fAQ==
+edSignature: myNUaeMy0+as6HLbt6ksr5C10o24bx4S8zOYDMMc6wkLawY1EnjwSqDq7H3b/wOqoas7vDWe6WEvkXCkRNukDg==
 length: 1350
 -->
