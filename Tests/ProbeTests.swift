@@ -3,6 +3,17 @@ import XCTest
 import WebKit
 
 final class ProbeTests: XCTestCase {
+    func testTopLevelPolicy() {
+        XCTAssertTrue(Access.permits(Access.home, sample: false))
+        XCTAssertTrue(Access.permits(URL(string: "https://account.ui.com/login"), sample: false))
+        for value in ["https://unifi.ui.com.example.net/", "https://somebody@unifi.ui.com/",
+                      "https://unifi.ui.com:8000/", "http://unifi.ui.com/", "file:///tmp", "data:text/plain,a"] {
+            XCTAssertFalse(Access.permits(URL(string: value), sample: false))
+        }
+        XCTAssertFalse(Access.permits(Access.home, sample: true))
+    }
+
+    #if DEBUG
     @MainActor
     private func sample() async throws -> Browser {
         let browser = Browser(sample: true)
@@ -13,16 +24,6 @@ final class ProbeTests: XCTestCase {
         }
         XCTAssertEqual(browser.cards.map(\.name), ["Aurora", "Ember", "Quartz"], browser.note)
         return browser
-    }
-
-    func testTopLevelPolicy() {
-        XCTAssertTrue(Access.permits(Access.home, sample: false))
-        XCTAssertTrue(Access.permits(URL(string: "https://account.ui.com/login"), sample: false))
-        for value in ["https://unifi.ui.com.example.net/", "https://somebody@unifi.ui.com/",
-                      "https://unifi.ui.com:8000/", "http://unifi.ui.com/", "file:///tmp", "data:text/plain,a"] {
-            XCTAssertFalse(Access.permits(URL(string: value), sample: false))
-        }
-        XCTAssertFalse(Access.permits(Access.home, sample: true))
     }
 
     @MainActor
@@ -93,17 +94,20 @@ final class ProbeTests: XCTestCase {
         XCTAssertEqual(result as? Bool, true)
         XCTAssertTrue(popup.web.configuration.websiteDataStore === browser.web.configuration.websiteDataStore)
     }
+    #endif
 
     @MainActor
     func testPrivateStores() {
         let live = Browser(sample: false).web.configuration.websiteDataStore
         let another = Browser(sample: false).web.configuration.websiteDataStore
-        let demo = Browser(sample: true).web.configuration.websiteDataStore
         XCTAssertFalse(live.isPersistent)
         XCTAssertTrue(live === another)
-        XCTAssertFalse(live === demo)
+        #if DEBUG
+        XCTAssertFalse(live === Browser(sample: true).web.configuration.websiteDataStore)
+        #endif
     }
 
+    #if DEBUG
     @MainActor
     func testRenderedCards() async throws {
         let browser = try await sample()
@@ -132,6 +136,7 @@ final class ProbeTests: XCTestCase {
             else { XCTAssertGreaterThan(difference, 0.12) }
         }
     }
+    #endif
 }
 
 extension ProbeTests {
@@ -194,6 +199,7 @@ extension ProbeTests {
         XCTAssertEqual(counts as? [Int], [1,2,0])
     }
 
+    #if DEBUG
     @MainActor
     func testAmbiguousNavigationAndLoginAreLeftAlone() async throws {
         let browser = Browser(sample: true)
@@ -215,16 +221,20 @@ extension ProbeTests {
         let counts = try await browser.web.evaluateJavaScript("window.taps")
         XCTAssertEqual(counts as? Int, 1)
     }
+    #endif
 
     @MainActor
     func testOptInStoreDoesNotReplacePrivateOrSample() {
         let persistent = Browser(sample: false, remember: true).web.configuration.websiteDataStore
         XCTAssertTrue(persistent.isPersistent)
         XCTAssertFalse(Browser(sample: false).web.configuration.websiteDataStore.isPersistent)
+        #if DEBUG
         XCTAssertFalse(Browser(sample: true, remember: true).web.configuration.websiteDataStore.isPersistent)
+        #endif
     }
 }
 
+#if DEBUG
 extension ProbeTests {
     @MainActor
     func testConnectOpensOneDistinctViewerPerActivation() async throws {
@@ -376,6 +386,7 @@ extension ProbeTests {
         XCTAssertEqual(original.cards.count, 3)
     }
 }
+#endif
 
 @MainActor
 private final class RequestRecorder: NSObject, WKNavigationDelegate {
@@ -429,6 +440,17 @@ extension ProbeTests {
         XCTAssertFalse(directory.openedChild)
     }
 
+    func testUnknownRestoredWindowDoesNotConnect() throws {
+        let decoder = JSONDecoder()
+        let request = try decoder.decode(WindowRequest.self, from: Data(#""retired""#.utf8))
+        XCTAssertEqual(request, .welcome)
+        #if !DEBUG
+        let sample = try decoder.decode(WindowRequest.self, from: Data(#""sample""#.utf8))
+        XCTAssertEqual(sample, .welcome)
+        #endif
+    }
+
+    #if DEBUG
     @MainActor
     func testExplicitSampleIgnoresRememberedProfile() async throws {
         let suite = UUID().uuidString
@@ -446,6 +468,7 @@ extension ProbeTests {
         XCTAssertEqual(directory.cards.map(\.name), ["Aurora", "Ember", "Quartz"])
         XCTAssertTrue(defaults.bool(forKey: "rememberSiteManager"))
     }
+    #endif
 
     @MainActor
     func testInterruptedStartupRevealsRecoveryAndClearsFailureOnRetry() throws {

@@ -10,6 +10,18 @@ import updates
 
 
 class FeedTests(unittest.TestCase):
+    def test_release_check_detects_sample_controls_and_data(self):
+        with tempfile.TemporaryDirectory() as temp:
+            app = Path(temp)
+            executable = app / "Contents/MacOS/DeskSkiff"
+            executable.parent.mkdir(parents=True)
+            executable.write_bytes(b"Open Site Manager")
+            updates.reject_sample(app)
+            for marker in (b"Offline Sample", b"Demo Studio", b"Sample desktops", b"data-sample-viewer"):
+                executable.write_bytes(b"\x00" + marker + b"\x00")
+                with self.subTest(marker=marker), self.assertRaises(ValueError):
+                    updates.reject_sample(app)
+
     def test_app_configuration_is_bound_to_this_channel(self):
         updates.validate_config(updates.INFO)
         for field, wrong in [("SURequireSignedFeed", False), ("SURequireFeedBundleIdentifier", False),

@@ -356,7 +356,7 @@ enum Directory {
     }
 }
 
-#if DESKSKIFF_SAMPLE
+#if DEBUG
 enum Sample {
     static let page = """
     <!doctype html><html lang="en"><meta charset="utf-8"><title>Sample desktops</title>

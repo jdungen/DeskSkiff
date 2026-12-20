@@ -11,7 +11,7 @@ enum CollectionFilter: Hashable {
 final class MachineLibrary {
     static let remembered = MachineLibrary(defaults: .standard)
     static let ephemeral = MachineLibrary()
-    #if DESKSKIFF_SAMPLE
+    #if DEBUG
     static let sample = MachineLibrary()
     #endif
 

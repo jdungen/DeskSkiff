@@ -41,9 +41,6 @@ targets:
         SUAllowsPackageUpdates: false
         SUEnableJavaScript: false
     settings:
-      configs:
-        Debug:
-          SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) DESKSKIFF_SAMPLE"
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.omarshahine.DeskSkiff
         CODE_SIGN_ENTITLEMENTS: Config/DeskSkiff.entitlements
@@ -58,7 +55,6 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.omarshahine.DeskSkiffTests
-        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) DESKSKIFF_SAMPLE"
 schemes:
   DeskSkiff:
     build:

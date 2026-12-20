@@ -4,9 +4,15 @@ import Foundation
 // current preference, including when the user has opted out since quit.
 enum WindowRequest: String, Codable {
     case welcome
-    #if DESKSKIFF_SAMPLE
+    #if DEBUG
     case sample
     #endif
+
+    init(from decoder: Decoder) throws {
+        let value = try decoder.singleValueContainer().decode(String.self)
+        // A window saved by another configuration must never turn into a live request.
+        self = Self(rawValue: value) ?? .welcome
+    }
 }
 
 enum DirectoryLaunch {
@@ -18,7 +24,7 @@ enum DirectoryLaunch {
     @MainActor
     mutating func begin(request: WindowRequest?, defaults: UserDefaults = .standard) -> Browser? {
         guard self == .pending else { return nil }
-        #if DESKSKIFF_SAMPLE
+        #if DEBUG
         if request == .sample {
             self = .active
             return Browser(sample: true)

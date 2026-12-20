@@ -140,7 +140,7 @@ struct Gallery: View {
     private var footer: String {
         if browser.connecting { return "Opening session…" }
         if let problem = browser.connectionIssue { return problem }
-        #if DESKSKIFF_SAMPLE
+        #if DEBUG
         if browser.sample { return "Double-click to open a sample window. No computer will be contacted." }
         #endif
         return "Double-click a machine to open it in its own window."
@@ -160,7 +160,7 @@ private struct MachineTile: View {
     private var busy: Bool { item.inUse && !isOpen }
     private var status: String {
         if isOpen { return "Window open" }
-        #if DESKSKIFF_SAMPLE
+        #if DEBUG
         if browser.sample { return "Sample" }
         #endif
         return busy ? "In use" : item.offline ? "Offline" : "Available"
@@ -281,7 +281,7 @@ private struct MachineTile: View {
     }
 }
 
-#if DESKSKIFF_SAMPLE
+#if DEBUG
 #Preview("All Machines") {
     @Previewable @State var browser: Browser = {
         let sample = Browser(sample: true)

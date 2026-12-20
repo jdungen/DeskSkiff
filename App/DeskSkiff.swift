@@ -32,7 +32,7 @@ private struct DirectoryCommands: Commands {
         CommandGroup(after: .newItem) {
             Button("Show Welcome Window") { openWindow(value: WindowRequest.welcome) }
         }
-        #if DESKSKIFF_SAMPLE
+        #if DEBUG
         CommandGroup(after: .help) {
             Button("Offline Sample") { openWindow(value: WindowRequest.sample) }
         }
@@ -100,7 +100,7 @@ private struct StartView: View {
                 Text("Passkey sessions stay in the browser. They don’t sign you in here.")
                     .font(.callout).foregroundStyle(.secondary)
             }
-            #if DESKSKIFF_SAMPLE
+            #if DEBUG
             Button("Try Offline Sample", systemImage: "desktopcomputer") {
                 request = .sample
                 open(Browser(sample: true))
@@ -340,7 +340,7 @@ struct WorkspaceView: View {
     }
 }
 
-#if DESKSKIFF_SAMPLE
+#if DEBUG
 #Preview("Offline Directory") {
     @Previewable @State var browser = Browser(sample: true)
     WorkspaceView(browser: browser)

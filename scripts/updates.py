@@ -62,6 +62,12 @@ def validate_app(app):
     subprocess.run(["codesign", "--verify", "--strict", "--deep", app], check=True)
 
 
+def reject_sample(app):
+    executable = (app / "Contents/MacOS/DeskSkiff").read_bytes()
+    for marker in (b"Offline Sample", b"Demo Studio", b"Sample desktops", b"data-sample-viewer"):
+        require(marker not in executable, "The application contains the development sample")
+
+
 def verify_signature(payload, signature):
     # OpenSSL 3 verifies against the app's embedded public key, independent of the signer.
     raw = base64.b64decode(INFO["SUPublicEDKey"], validate=True)
@@ -137,6 +143,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["check", "version", "sign", "verify", "advance"])
     parser.add_argument("--app", type=Path)
+    parser.add_argument("--release", action="store_true")
     parser.add_argument("--feed", type=Path)
     parser.add_argument("--archive", type=Path)
     parser.add_argument("--signer", type=Path)
@@ -145,6 +152,9 @@ def main():
     validate_config(INFO)
     if args.app:
         validate_app(args.app)
+    if args.release:
+        require(args.app, "--release requires --app")
+        reject_sample(args.app)
     if args.command == "version":
         print(VERSION, BUILD, TAG, ARCHIVE)
     elif args.command == "sign":

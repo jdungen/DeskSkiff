@@ -24,7 +24,7 @@ For the initial channel only, set `SPARKLE_BIN` to the resolved package’s `Sou
 scripts/release.sh --publish-beta
 ```
 
-The script checks the previous signed feed and requires a higher build. It archives through `asc`, exports a Developer ID app with Xcode, checks signing and entitlements, submits to Apple’s notary service, staples the ticket and checks Gatekeeper. Only the Debug app and tests define `DESKSKIFF_SAMPLE`. The script rejects an exported executable containing the offline sample interface or fixture markers. It packages the app and licenses, then signs and verifies both the ZIP and the feed.
+The script checks the previous signed feed and requires a higher build. It archives through `asc`, exports a Developer ID app with Xcode, checks signing and entitlements, submits to Apple’s notary service, staples the ticket and checks Gatekeeper. The offline sample is compiled only with `DEBUG`. CI tests both configurations. CI and the release script reject a Release executable containing sample controls or fictional data. It packages the app and licenses, then signs and verifies both the ZIP and the feed.
 
 A draft GitHub prerelease holds the ZIP, checksum and appcast. The script downloads and verifies those assets before publication. It checks the public download before advancing the feed. The script never force-pushes the feed. If a step fails, inspect the local `dist/` run and any draft before retrying. Keep the last verified channel until the public ZIP passes.
 

@@ -302,7 +302,6 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.omarshahine.DeskSkiffTests;
 				SDKROOT = macosx;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DESKSKIFF_SAMPLE";
 			};
 			name = Release;
 		};
@@ -322,7 +321,6 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.omarshahine.DeskSkiff;
 				SDKROOT = macosx;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DESKSKIFF_SAMPLE";
 			};
 			name = Debug;
 		};
@@ -467,7 +465,6 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.omarshahine.DeskSkiffTests;
 				SDKROOT = macosx;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DESKSKIFF_SAMPLE";
 			};
 			name = Debug;
 		};
