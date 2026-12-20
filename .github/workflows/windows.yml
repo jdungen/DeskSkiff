@@ -1,0 +1,85 @@
+name: Windows
+on:
+  push:
+    branches: [main, windows-port]
+    paths: ['windows/**', '.github/workflows/windows.yml']
+    tags: ['windows-v*']
+  pull_request:
+    paths: ['windows/**', '.github/workflows/windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    name: Windows build and tests
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Unit tests
+        run: dotnet test tests/DeskSkiff.Core.Tests -c Release
+      - name: Publish release builds (x64 and arm64)
+        shell: pwsh
+        run: |
+          $version = "${{ github.ref_name }}" -replace '^windows-v', ''
+          if ("${{ github.ref_type }}" -ne 'tag') { $version = '0.1.0-dev' }
+          foreach ($rid in 'win-x64', 'win-arm64') {
+            dotnet publish src/DeskSkiff.App -c Release -r $rid --self-contained true `
+              -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+              -p:Version=$($version -replace '-.*$', '') -p:InformationalVersion=$version `
+              -o "out/DeskSkiff-$rid"
+            Copy-Item ../LICENSE, THIRD_PARTY_NOTICES.md, README.md "out/DeskSkiff-$rid/"
+          }
+      - name: Publish the offline sample build (Debug, x64)
+        run: >
+          dotnet publish src/DeskSkiff.App -c Debug -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o out/DeskSkiff-sample-win-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DeskSkiff-win-x64
+          path: windows/out/DeskSkiff-win-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DeskSkiff-win-arm64
+          path: windows/out/DeskSkiff-win-arm64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DeskSkiff-sample-win-x64
+          path: windows/out/DeskSkiff-sample-win-x64
+
+  release:
+    name: Publish prerelease
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+      - name: Zip, checksum and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cd dist
+          version="${TAG#windows-v}"
+          for rid in win-x64 win-arm64; do
+            (cd "DeskSkiff-$rid" && zip -qr "../DeskSkiff-Windows-$version-$rid.zip" .)
+          done
+          sha256sum DeskSkiff-Windows-*.zip > SHA256SUMS
+          gh release create "$TAG" DeskSkiff-Windows-*.zip SHA256SUMS --repo "$GITHUB_REPOSITORY" \
+            --prerelease --title "DeskSkiff for Windows $version" \
+            --notes "Windows port of DeskSkiff (beta). Unzip and run DeskSkiff.exe. The build is not code-signed, so Windows SmartScreen may warn on first launch: choose More info → Run anyway. Requires the Microsoft Edge WebView2 Runtime (included in Windows 11). See windows/README.md."

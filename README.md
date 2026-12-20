@@ -1,3 +1,5 @@
+> **Windows:** this fork adds a Windows port in [`windows/`](windows/README.md). Everything else is the original macOS app by Omar Shahine.
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-dark.png">
