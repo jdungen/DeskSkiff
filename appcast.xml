@@ -6,8 +6,17 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <link>https://github.com/omarshahine/DeskSkiff/releases</link>
     <description>Signed macOS updates for DeskSkiff.</description>
     <sparkle:bundleIdentifier>com.omarshahine.DeskSkiff</sparkle:bundleIdentifier>
+    <item>
+      <title>DeskSkiff 0.7.0 beta 12</title>
+      <link>https://github.com/omarshahine/DeskSkiff/releases/tag/v0.7.0-beta.12</link>
+      <pubDate>Sun, 20 Dec 2026 01:35:45 GMT</pubDate>
+      <sparkle:version>12</sparkle:version>
+      <sparkle:shortVersionString>0.7.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <enclosure url="https://github.com/omarshahine/DeskSkiff/releases/download/v0.7.0-beta.12/DeskSkiff-0.7.0-12.zip" length="3593129" type="application/octet-stream" sparkle:edSignature="4cnDLD7UPXli1kh/H6kWRB8ndO1PxmO6AreY5HfCQw0bo9AGsHefakEL0sVsgyam8n4kawRAKAT9yVxgtvK6Dw=="></enclosure>
+    </item>
   </channel>
 </rss><!-- sparkle-signatures:
-edSignature: qvoWwa2M9lt2JdMjp59A6OrpScTIsfy5JBCLq1UmOOw/2pj5T/fg5VeextsQCQNMF3fXRJX2sMsfusp5qdBeCQ==
-length: 661
+edSignature: dPHJPfOaioCgxzt08eQPxr35Fn5Gn9bUrRcDZuSek779+zgWUoFIFE1slByOKYzV/opEDyRPW6I56561AL4fAQ==
+length: 1350
 -->
