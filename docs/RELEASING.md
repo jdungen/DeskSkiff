@@ -40,7 +40,7 @@ After publication the script installs the verified app in `/Applications/DeskSki
 
 For an end-to-end test, start with an older signed beta in Applications. Run `scripts/release.sh --publish-beta-for-sparkle-test` instead of `--publish-beta`. This performs the same checks and publication steps, leaving the prior installation in place for the updater. Wait for the public feed to match the signed release asset.
 
-Build the `sparkle-cli` scheme from the pinned Sparkle source. Set `SPARKLE_CLI` to the resulting `sparkle.app/Contents/MacOS/sparkle` executable. Quit the app before the test. The [Sparkle CLI](https://sparkle-project.org/documentation/sparkle-cli/) can quit and relaunch a running app.
+Build the `sparkle-cli` scheme from the pinned Sparkle source. Set `SPARKLE_CLI` to the resulting `sparkle.app/Contents/MacOS/sparkle` executable. For this test, finish any remote sessions and quit DeskSkiff first. That keeps the [Sparkle CLI](https://sparkle-project.org/documentation/sparkle-cli/) from closing sessions and relaunching the app during installation.
 
 ```sh
 app=/Applications/DeskSkiff.app

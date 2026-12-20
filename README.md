@@ -7,7 +7,7 @@
 <h1 align="center">DeskSkiff</h1>
 <p align="center"><strong>Your UniFi remote desktops, each in its own Mac window.</strong></p>
 <p align="center">
-  <a href="https://github.com/omarshahine/DeskSkiff/releases/download/v0.7.0-beta.12/DeskSkiff-0.7.0-12.zip"><img alt="Download DeskSkiff 0.7.0 beta for macOS" src="https://img.shields.io/badge/Download_for_Mac-0.7.0_beta-087caa?logo=apple"></a>
+  <a href="https://github.com/omarshahine/DeskSkiff/releases/download/v0.7.1-beta.13/DeskSkiff-0.7.1-13.zip"><img alt="Download DeskSkiff 0.7.1 beta for macOS" src="https://img.shields.io/badge/Download_for_Mac-0.7.1_beta-087caa?logo=apple"></a>
   <a href="https://github.com/omarshahine/DeskSkiff/actions/workflows/ci.yml"><img alt="Build and tests" src="https://github.com/omarshahine/DeskSkiff/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-287857"></a>
 </p>
@@ -20,7 +20,7 @@ DeskSkiff puts your paired desktops in a native Mac gallery. Search across sites
 
 ## Get started
 
-**[Download DeskSkiff 0.7.0 beta for Mac](https://github.com/omarshahine/DeskSkiff/releases/download/v0.7.0-beta.12/DeskSkiff-0.7.0-12.zip)** · [Release notes and checksum](https://github.com/omarshahine/DeskSkiff/releases/tag/v0.7.0-beta.12) · [Build from source](#build-from-source)
+**[Download DeskSkiff 0.7.1 beta for Mac](https://github.com/omarshahine/DeskSkiff/releases/download/v0.7.1-beta.13/DeskSkiff-0.7.1-13.zip)** · [Release notes and checksum](https://github.com/omarshahine/DeskSkiff/releases/tag/v0.7.1-beta.13) · [Build from source](#build-from-source)
 
 The universal app runs on Apple silicon and Intel Macs with **macOS 26 or later**. It’s signed with Developer ID and notarized by Apple.
 
@@ -56,7 +56,7 @@ DeskSkiff reads the cards rendered for your signed-in account. A device in the n
 
 If DeskSkiff saves you time, [give it a star](https://github.com/omarshahine/DeskSkiff). You can also choose **DeskSkiff → Star DeskSkiff on GitHub**. This opens the repository in your browser, where you decide whether to click **Star**.
 
-After five live sessions, a one-time invitation appears the next time you open **About DeskSkiff**. It never interrupts a remote desktop. Closing About or choosing **No Thanks** dismisses it for good.
+After five live sessions, the next time you open **About DeskSkiff** you’ll see an invitation to star the app. It appears only once and never interrupts a remote desktop. If you’ve already used the star button, DeskSkiff skips the invitation.
 
 ## Privacy and updates
 
