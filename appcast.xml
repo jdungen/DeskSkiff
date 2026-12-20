@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><!-- sparkle-sign-warning:
+IMPORTANT: This file was signed by Sparkle. Any modifications to this file requires re-signing this file with generate_appcast or sign_update! The signed signature will be embedded at the end of this file.
+--><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+  <channel>
+    <title>DeskSkiff Beta</title>
+    <link>https://github.com/omarshahine/DeskSkiff/releases</link>
+    <description>Signed macOS updates for DeskSkiff.</description>
+    <sparkle:bundleIdentifier>com.omarshahine.DeskSkiff</sparkle:bundleIdentifier>
+  </channel>
+</rss><!-- sparkle-signatures:
+edSignature: qvoWwa2M9lt2JdMjp59A6OrpScTIsfy5JBCLq1UmOOw/2pj5T/fg5VeextsQCQNMF3fXRJX2sMsfusp5qdBeCQ==
+length: 661
+-->
