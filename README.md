@@ -7,7 +7,7 @@
 <h1 align="center">DeskSkiff</h1>
 <p align="center"><strong>Your UniFi remote desktops, each in its own Mac window.</strong></p>
 <p align="center">
-  <a href="https://github.com/omarshahine/DeskSkiff/releases"><img alt="Mac downloads" src="https://img.shields.io/badge/macOS_26%2B-Releases-087caa?logo=apple"></a>
+  <a href="https://github.com/omarshahine/DeskSkiff/releases/download/v0.7.0-beta.12/DeskSkiff-0.7.0-12.zip"><img alt="Download DeskSkiff 0.7.0 beta for macOS" src="https://img.shields.io/badge/Download_for_Mac-0.7.0_beta-087caa?logo=apple"></a>
   <a href="https://github.com/omarshahine/DeskSkiff/actions/workflows/ci.yml"><img alt="Build and tests" src="https://github.com/omarshahine/DeskSkiff/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-287857"></a>
 </p>
@@ -20,9 +20,11 @@ DeskSkiff puts your paired desktops in a native Mac gallery. Search across sites
 
 ## Get started
 
-**macOS 26 or later** · [Browse beta releases](https://github.com/omarshahine/DeskSkiff/releases) · [Build from source](#build-from-source)
+**[Download DeskSkiff 0.7.0 beta for Mac](https://github.com/omarshahine/DeskSkiff/releases/download/v0.7.0-beta.12/DeskSkiff-0.7.0-12.zip)** · [Release notes and checksum](https://github.com/omarshahine/DeskSkiff/releases/tag/v0.7.0-beta.12) · [Build from source](#build-from-source)
 
-For a published beta, download the **DeskSkiff** ZIP from the release assets, unzip it, and drag **DeskSkiff.app** to Applications. Quit any earlier copy before opening the new one.
+The universal app runs on Apple silicon and Intel Macs with **macOS 26 or later**. It’s signed with Developer ID and notarized by Apple.
+
+Quit any earlier copy, unzip the download, and drag **DeskSkiff.app** to Applications. Open it from there. Sparkle handles future updates.
 
 Try **Offline Sample** to explore the gallery with fictional machines. To connect to a real computer, you’ll need a Site Manager account with access to an already paired remote desktop.
 
@@ -35,7 +37,7 @@ Try **Offline Sample** to explore the gallery with fictional machines. To connec
 | I want to… | How |
 | --- | --- |
 | Find a machine | Type part of its name or site. Switch between the gallery and list in the toolbar. |
-| Get back to a regular | Click its star, or use **Recent** for the last 20 desktops where playback was detected. |
+| Return to a favorite | Click its star, or use **Recent** for the last 20 desktops where playback was detected. |
 | Switch windows | Choose **Open Sessions** and click **Show** to bring back an existing viewer. |
 | Find a busy machine | Choose **Locate** on an **In use** card to see it in Site Manager. |
 | Paste local text | Focus the remote destination and press **⌘V** or click **Paste Text**. |

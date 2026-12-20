@@ -26,6 +26,12 @@ The script checks the previous signed feed and requires a higher build. It archi
 
 A draft GitHub prerelease holds the ZIP, checksum and appcast. The script downloads and verifies those assets before publication. It checks the public download before advancing the feed. The script never force-pushes the feed. If a step fails, inspect the local `dist/` run and any draft before retrying. Keep the last verified channel until the public ZIP passes.
 
+## After publication
+
+Fetch the public feed from the address in the installed app’s Info.plist. GitHub may cache the previous signed feed for several minutes. Compare the file with the release asset and verify the public ZIP before updating both download links and the release notes link in the README.
+
+If the release is public but the feed didn’t advance, check the current `updates` branch, release tag, public asset and signature before doing anything else. A cached feed alone needs no repair. If the branch really is behind and automated publication failed, keep the last verified feed in place and publish a corrected build with a higher number. Never reuse a tag or overwrite a released ZIP.
+
 ## Install on the build Mac
 
 After publication the script installs the verified app in `/Applications/DeskSkiff.app`. It refuses to replace a running copy at that path. Quit it before installing. For a local development build, run `scripts/install.sh` with the absolute path to the built DeskSkiff.app. The installer checks the signature, bundle ID, version and updater settings before replacing a copy. If installation fails after publication, retry only this installation step from the verified build.
