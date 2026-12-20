@@ -7,7 +7,7 @@
 <h1 align="center">DeskSkiff</h1>
 <p align="center"><strong>Your UniFi remote desktops, each in its own Mac window.</strong></p>
 <p align="center">
-  <a href="https://github.com/omarshahine/DeskSkiff/releases/download/v0.7.1-beta.13/DeskSkiff-0.7.1-13.zip"><img alt="Download DeskSkiff 0.7.1 beta for macOS" src="https://img.shields.io/badge/Download_for_Mac-0.7.1_beta-087caa?logo=apple"></a>
+  <a href="https://github.com/omarshahine/DeskSkiff/releases/download/v0.7.2-beta.14/DeskSkiff-0.7.2-14.zip"><img alt="Download DeskSkiff 0.7.2 beta for macOS" src="https://img.shields.io/badge/Download_for_Mac-0.7.2_beta-087caa?logo=apple"></a>
   <a href="https://github.com/omarshahine/DeskSkiff/actions/workflows/ci.yml"><img alt="Build and tests" src="https://github.com/omarshahine/DeskSkiff/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-287857"></a>
 </p>
@@ -18,15 +18,17 @@ DeskSkiff puts your paired desktops in a native Mac gallery. Search across sites
 
 ![Gallery preview showing the three fictional computers Aurora, Ember and Quartz, with a sidebar for favorites, recent machines and open sessions](docs/images/gallery.png)
 
+*This screenshot uses fictional computers in a development build. The public beta shows your paired computers.*
+
 ## Get started
 
-**[Download DeskSkiff 0.7.1 beta for Mac](https://github.com/omarshahine/DeskSkiff/releases/download/v0.7.1-beta.13/DeskSkiff-0.7.1-13.zip)** · [Release notes and checksum](https://github.com/omarshahine/DeskSkiff/releases/tag/v0.7.1-beta.13) · [Build from source](#build-from-source)
+**[Download DeskSkiff 0.7.2 beta for Mac](https://github.com/omarshahine/DeskSkiff/releases/download/v0.7.2-beta.14/DeskSkiff-0.7.2-14.zip)** · [Release notes and checksum](https://github.com/omarshahine/DeskSkiff/releases/tag/v0.7.2-beta.14) · [Build from source](#build-from-source)
 
 The universal app runs on Apple silicon and Intel Macs with **macOS 26 or later**. It’s signed with Developer ID and notarized by Apple.
 
 Quit any earlier copy, unzip the download, and drag **DeskSkiff.app** to Applications. Open it from there. Sparkle handles future updates.
 
-You’ll need a Site Manager account with access to an already paired remote desktop. The screenshot above uses fictional computers.
+You’ll need a Site Manager account with access to an already paired remote desktop.
 
 1. To go straight to your computers on future launches, select **Remember sign-in on this Mac**. Choose **Open Site Manager** and sign in with your password and verification method.
 2. DeskSkiff looks for the **Remote Desktops** cards in Clients. The gallery opens automatically when it finds your computers.
