@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Sample desktops</title>
+<style>
+:root {color-scheme:light dark;font:14px 'Segoe UI',system-ui;color:CanvasText;background:Canvas}
+body {max-width:960px;margin:7vh auto;padding:0 5%}
+h1 {font-size:26px;letter-spacing:-.6px;margin-bottom:6px}
+p {opacity:.7;line-height:1.55;max-width:600px}
+section {display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:32px 0}
+button {font:inherit;color:inherit;cursor:pointer;text-align:left;border:0;background:none;border-radius:12px;padding:0 0 8px}
+button:before {content:"";display:block;background:linear-gradient(135deg,#142d53,#318cf0 55%,#76e5cd);aspect-ratio:16/10;border-radius:12px}
+button:nth-child(2):before {background:linear-gradient(135deg,#442544,#bb5640 55%,#ffce88)}
+button:nth-child(3):before {background:linear-gradient(135deg,#20244e,#675add 55%,#b7ccff)}
+b,small {display:block;margin:10px 0 0 3px} small {margin-top:3px;opacity:.65}
+table {text-align:left;width:100%;margin-top:30px;border-spacing:0}
+td,th {padding:11px;border-bottom:1px solid #8884}
+</style>
+<h1>Remote Desktops</h1>
+<p>Offline sample. Double-click a name in the sidebar or click its card to open a sample window. No remote computer is involved.</p>
+<section>
+<button><b>Aurora</b><small>Demo Studio</small></button>
+<button><b>Ember</b><small>Demo Studio</small></button>
+<button><b>Quartz</b><small>Demo Studio</small></button>
+</section>
+<table><tr><th>Other clients</th><th>Site</th></tr>
+<tr><td>Printer</td><td>West Office</td></tr><tr><td>Phone</td><td>Field Office</td></tr></table>
+<script>
+for(const card of document.querySelectorAll("button")) card.onclick=()=>{
+    const child=window.open('about:blank','_blank');
+    if(!child) return;
+    child.document.body.style.cssText="font:18px 'Segoe UI',system-ui;text-align:center;padding:15vh 6vw;background:#102039;color:white";
+    const h=child.document.createElement('h1');
+    h.textContent=card.querySelector('b').textContent;
+    child.document.body.append(h, 'Sample window only. No connection was made.');
+    child.document.title=h.textContent;
+}
+</script></html>

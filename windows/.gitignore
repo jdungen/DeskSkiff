@@ -1,0 +1,9 @@
+bin/
+obj/
+out/
+*.user
+.vs/
+TestResults/
+
+# The root .gitignore ignores *.app/ for macOS bundles; this is a .NET project folder.
+!src/DeskSkiff.App/

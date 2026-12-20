@@ -1,0 +1,14 @@
+<Application x:Class="DeskSkiff.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnLastWindowClose">
+  <Application.Resources>
+    <SolidColorBrush x:Key="Accent" Color="#087CAA"/>
+    <SolidColorBrush x:Key="Muted" Color="#6B6B6B"/>
+    <SolidColorBrush x:Key="Line" Color="#1F000000"/>
+    <Style TargetType="Button">
+      <Setter Property="Padding" Value="10,4"/>
+      <Setter Property="Margin" Value="4,0"/>
+    </Style>
+  </Application.Resources>
+</Application>

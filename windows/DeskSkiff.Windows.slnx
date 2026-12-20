@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DeskSkiff.App/DeskSkiff.App.csproj" />
+    <Project Path="src/DeskSkiff.Core/DeskSkiff.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DeskSkiff.Core.Tests/DeskSkiff.Core.Tests.csproj" />
+  </Folder>
+</Solution>
