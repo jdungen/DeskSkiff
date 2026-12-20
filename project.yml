@@ -1,0 +1,65 @@
+name: DeskSkiff
+options:
+  deploymentTarget:
+    macOS: "26.0"
+packages:
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle.git
+    exactVersion: 2.11.0
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    GENERATE_INFOPLIST_FILE: YES
+    MARKETING_VERSION: "0.7.0"
+    CURRENT_PROJECT_VERSION: 12
+targets:
+  DeskSkiff:
+    type: application
+    platform: macOS
+    sources: [App, Core]
+    dependencies:
+      - package: Sparkle
+    info:
+      path: Config/Info.plist
+      properties:
+        CFBundleDisplayName: DeskSkiff
+        LSApplicationCategoryType: public.app-category.utilities
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        SUEnableInstallerLauncherService: true
+        SUFeedURL: "https://raw.githubusercontent.com/omarshahine/DeskSkiff/updates/appcast.xml"
+        SUPublicEDKey: "GXuaQ9IHuYP1B0jZK2ov1USNjcwqG0rKSNvTf2SqP5E=" # gitleaks:allow (public verification key)
+        SUEnableAutomaticChecks: true
+        SUScheduledCheckInterval: 21600
+        SUAutomaticallyUpdate: false
+        SUSendProfileInfo: false
+        SUVerifyUpdateBeforeExtraction: true
+        SURequireSignedFeed: true
+        SURequireFeedBundleIdentifier: true
+        SUAllowsPackageUpdates: false
+        SUEnableJavaScript: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.omarshahine.DeskSkiff
+        CODE_SIGN_ENTITLEMENTS: Config/DeskSkiff.entitlements
+        ENABLE_APP_SANDBOX: YES
+        ENABLE_OUTGOING_NETWORK_CONNECTIONS: YES
+        ENABLE_HARDENED_RUNTIME: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  ProbeTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [Core, Tests]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.omarshahine.DeskSkiffTests
+schemes:
+  DeskSkiff:
+    build:
+      targets:
+        DeskSkiff: all
+        ProbeTests: [test]
+    test:
+      targets: [ProbeTests]

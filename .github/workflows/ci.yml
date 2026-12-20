@@ -1,0 +1,35 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  macos:
+    name: macOS build and tests
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Check distribution configuration
+        run: |
+          bash -n scripts/release.sh
+          bash -n scripts/install.sh
+      - name: Build and run offline tests
+        run: |
+          xcodebuild -project DeskSkiff.xcodeproj -scheme DeskSkiff \
+            -destination 'platform=macOS' -derivedDataPath "$RUNNER_TEMP/DeskSkiff" \
+            -disableAutomaticPackageResolution test
+      - name: Validate the embedded updater and signature
+        run: |
+          openssl_prefix=$(brew --prefix openssl@3)
+          export PATH="$openssl_prefix/bin:$PATH"
+          export SPARKLE_BIN="$RUNNER_TEMP/DeskSkiff/SourcePackages/artifacts/sparkle/Sparkle/bin"
+          python3 -B -m unittest discover -s scripts -p 'test_*.py'
+          python3 -B scripts/updates.py check --app "$RUNNER_TEMP/DeskSkiff/Build/Products/Debug/DeskSkiff.app"

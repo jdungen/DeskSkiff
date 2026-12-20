@@ -1,5 +1,82 @@
-# DeskSkiff
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-dark.png">
+    <img src="docs/images/icon.png" width="112" alt="DeskSkiff sailboat icon">
+  </picture>
+</p>
+<h1 align="center">DeskSkiff</h1>
+<p align="center"><strong>Your UniFi remote desktops, each in its own Mac window.</strong></p>
+<p align="center">
+  <a href="https://github.com/omarshahine/DeskSkiff/releases"><img alt="Mac downloads" src="https://img.shields.io/badge/macOS_26%2B-Releases-087caa?logo=apple"></a>
+  <a href="https://github.com/omarshahine/DeskSkiff/actions/workflows/ci.yml"><img alt="Build and tests" src="https://github.com/omarshahine/DeskSkiff/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-287857"></a>
+</p>
 
-A native macOS gallery for UniFi Remote Desktops. Find a paired computer and open it in its own Mac window.
+I kept opening Site Manager, finding the Clients page, and hunting for the same few computers. I wanted to double-click a machine and get back to work.
 
-DeskSkiff is an independent project distributed under the [MIT license](LICENSE).
+DeskSkiff puts your paired desktops in a native Mac gallery. Search across sites, star the machines you use most, and bring an open session back to the front. Site Manager handles the remote connection. You don’t need an API key.
+
+![Offline Sample showing the three fictional computers Aurora, Ember and Quartz, with a sidebar for favorites, recent machines and open sessions](docs/images/gallery.png)
+
+## Get started
+
+**macOS 26 or later** · [Browse beta releases](https://github.com/omarshahine/DeskSkiff/releases) · [Build from source](#build-from-source)
+
+For a published beta, download the **DeskSkiff** ZIP from the release assets, unzip it, and drag **DeskSkiff.app** to Applications. Quit any earlier copy before opening the new one.
+
+Try **Offline Sample** to explore the gallery with fictional machines. To connect to a real computer, you’ll need a Site Manager account with access to an already paired remote desktop.
+
+1. Choose **Open Site Manager**. Sign in with your password and verification method.
+2. DeskSkiff looks for the **Remote Desktops** cards in Clients. The gallery opens automatically when it finds your computers.
+3. **Double-click a machine** or choose **Connect**. When you’re done, use **Quit** in the viewer and confirm **End Session**.
+
+## Working with desktops
+
+| I want to… | How |
+| --- | --- |
+| Find a machine | Type part of its name or site. Switch between the gallery and list in the toolbar. |
+| Get back to a regular | Click its star, or use **Recent** for the last 20 desktops where playback was detected. |
+| Switch windows | Choose **Open Sessions** and click **Show** to bring back an existing viewer. |
+| Find a busy machine | Choose **Locate** on an **In use** card to see it in Site Manager. |
+| Paste local text | Focus the remote destination and press **⌘V** or click **Paste Text**. |
+
+**Check where you’re pasting.** A terminal can run commands copied with a newline. Paste sends plain text up to 64 KiB through the viewer’s Clipboard control. Check the remote result before retrying. If the shortcut can’t identify an active viewer and an empty input, use **Clipboard** in the viewer directly.
+
+## What if my machines don’t appear?
+
+Open **Site Manager** in the toolbar. Check that **Clients → Remote Desktops** shows the cards you expect. Clear filters, scroll the cards into view, and choose **Scan Cards**.
+
+DeskSkiff reads the cards rendered for your signed-in account. A device in the network client list may have no remote desktop. Different page layouts, translations, or site filters can affect discovery. DeskSkiff checks the selected card again before opening a window and stops if the destination is ambiguous.
+
+**Using a passkey?** Choose **Open in Browser for Passkeys** to use your browser. That session stays in the browser. The gallery and native windows need their own sign-in inside DeskSkiff.
+
+## Privacy and updates
+
+- The default session is private until you quit. **Remember sign-in on this Mac** also saves the names and sites of favorites and recent machines locally.
+- SwiftUI draws the card illustrations. DeskSkiff takes no desktop screenshots for the gallery and doesn’t monitor your clipboard.
+- Sparkle checks for signed beta updates every six hours by default. Choose **DeskSkiff → Check for Updates…** to check now. Automatic download and installation are opt-in.
+
+See [Privacy](PRIVACY.md) for what stays on your Mac and what goes over the network.
+
+## Build from source
+
+Use Xcode 26 or later with the macOS 26 SDK. Swift Package Manager resolves the pinned Sparkle dependency. Open `DeskSkiff.xcodeproj`, select **DeskSkiff** and **My Mac**, then press **⌘R**. The local development build uses ad hoc signing.
+
+```sh
+git clone https://github.com/omarshahine/DeskSkiff.git
+cd DeskSkiff
+xcodebuild -project DeskSkiff.xcodeproj -scheme DeskSkiff \
+  -destination 'platform=macOS' -disableAutomaticPackageResolution test
+```
+
+The tests use local pages and fictional data. No account or KVM hardware is required. The SwiftUI gallery and [Icon Composer project](App/AppIcon.icon) live in `App/`. WebKit discovery, viewer controls and the library live in `Core/`. Regenerate with [XcodeGen](https://github.com/yonaskolb/XcodeGen) only when changing `project.yml`.
+
+[Release checks and signing](docs/RELEASING.md) · [Report an issue](https://github.com/omarshahine/DeskSkiff/issues/new)
+
+Please reproduce issues with **Offline Sample** when possible. Include the app build and macOS version. Keep account names, site names, addresses, viewer links and screenshots of live sessions out of public reports.
+
+## License
+
+[MIT](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+DeskSkiff is an independent project. Ubiquiti does not sponsor or endorse it. UniFi is a trademark of Ubiquiti Inc.

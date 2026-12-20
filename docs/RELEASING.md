@@ -1,0 +1,42 @@
+# Publishing a DeskSkiff beta
+
+The app reads a [signed Sparkle feed](https://raw.githubusercontent.com/omarshahine/DeskSkiff/updates/appcast.xml). A separate `updates` branch keeps the address stable for GitHub prereleases. Each entry points to a versioned release asset. The feed contains one current beta.
+
+## Before merging
+
+1. Increase `CURRENT_PROJECT_VERSION` in `project.yml`, check `MARKETING_VERSION`, and update [the notes](beta.md). Run `xcodegen generate` and commit the generated project, plist and dependency lockfile.
+2. Run the Xcode tests and check the offline sample, sign-in, discovery, opening a window, clipboard and updater preferences. Keep real account data out of fixtures and screenshots.
+3. Review the changes and pass CI. Publish only from a clean, pushed `main` whose exact commit has passed the push workflow.
+
+## Local release environment
+
+Use a Mac with Xcode 26 or newer, Git, the authenticated GitHub CLI, the App Store Connect CLI (`asc`), Python 3.9+ and OpenSSL 3 or newer on PATH. CI runs offline tests without distribution credentials.
+
+Supply the Apple team, App Store Connect API credentials and the Sparkle signing key through the local release environment. The script uses `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_PRIVATE_KEY_PATH` and `SPARKLE_PRIVATE_KEY`. Xcode must be able to sign for development and export a Developer ID Application build. Never put private keys in the repository, command arguments, issues or release notes.
+
+For the initial channel only, set `SPARKLE_BIN` to the resolved package’s `SourcePackages/artifacts/sparkle/Sparkle/bin` directory and run `scripts/release.sh --init-feed`. This publishes a signed empty channel and refuses to replace an existing one.
+
+## Publish
+
+```sh
+scripts/release.sh --publish-beta
+```
+
+The script checks the previous signed feed and requires a higher build. It archives through `asc`, exports a Developer ID app with Xcode, checks signing and entitlements, submits to Apple’s notary service, staples the ticket and checks Gatekeeper. It packages the app and licenses, then signs and verifies both the ZIP and the feed.
+
+A draft GitHub prerelease holds the ZIP, checksum and appcast. The script downloads and verifies those assets before publication. It checks the public download before advancing the feed. The script never force-pushes the feed. If a step fails, inspect the local `dist/` run and any draft before retrying. Keep the last verified channel until the public ZIP passes.
+
+## Install on the build Mac
+
+After publication the script installs the verified app in `/Applications/DeskSkiff.app`. It leaves an existing session running until the user quits. For a local development build, run `scripts/install.sh` with the absolute path to the built DeskSkiff.app. The installer checks the signature, bundle ID, version and updater settings before replacing a copy. If installation fails after publication, retry only this installation step from the verified build.
+
+## Verify
+
+With `SPARKLE_BIN` set, run the local signing tests with a disposable test key. To verify an actual release, use the matching source revision and downloaded files.
+
+```sh
+python3 -B -m unittest discover -s scripts -p 'test_*.py'
+python3 -B scripts/updates.py verify --feed appcast.xml --archive DeskSkiff-VERSION-BUILD.zip
+```
+
+Check the public feed against the release copy and choose **Check for Updates…** in a previous signed build when available. Record the source revision, build and checksum privately. Never upload the archive, export logs, credentials or test output as release assets.
