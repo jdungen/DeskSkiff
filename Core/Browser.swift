@@ -127,6 +127,12 @@ final class Browser: NSObject, WKNavigationDelegate, WKUIDelegate, NSWindowDeleg
         pending = item
         defer { pending = nil; connecting = false }
         let originalPage = pageNumber
+        let originalURL = web.url
+        var alreadyPlaying = false
+        if !sample && !item.hasAnchor {
+            alreadyPlaying = await ViewerPaste.inlinePlayback(in: web)
+            guard !loading, originalPage == pageNumber, pending == item else { return }
+        }
         do {
             switch try await Directory.activate(item, in: web, sample: sample) {
             case .viewer(let url):
@@ -155,13 +161,36 @@ final class Browser: NSObject, WKNavigationDelegate, WKUIDelegate, NSWindowDeleg
                 return
             }
         }
-        if pending != nil {
-            try? await Task.sleep(for: .milliseconds(350))
+        // An async popup consumes pending in the WebKit delegate. A click alone
+        // (including one that only opens a preview) is no evidence of a session.
+        let deadline = ContinuousClock.now + .seconds(4)
+        var inline = false
+        while pending != nil && !Task.isCancelled {
+            if !loading {
+                if sample {
+                    inline = (try? await web.evaluateJavaScript(
+                        "!!document.querySelector('[data-sample-viewer]')", contentWorld: .defaultClient
+                    )) as? Bool == true
+                } else if let url = web.url, url != originalURL, Access.viewerBase(url) != nil {
+                    inline = true
+                } else if !alreadyPlaying {
+                    inline = await ViewerPaste.inlinePlayback(in: web)
+                }
+            }
+            if pending == nil || inline || ContinuousClock.now >= deadline { break }
+            try? await Task.sleep(for: .milliseconds(125))
         }
-        if pending == nil {
+        guard !Task.isCancelled else { return }
+        guard pending != nil else {
             note = "Opened a window for \(item.name)."
             return
         }
+        guard inline else {
+            note = "No viewer detected. Check the card in Site Manager."
+            connectionIssue = note
+            return
+        }
+        pending = nil
         // An inline viewer needs the actual page, including its current media and session.
         // Move that WebKit view to its own native window. Never replay a session URL.
         guard let replaceDirectory else {

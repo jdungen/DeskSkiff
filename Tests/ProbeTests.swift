@@ -310,6 +310,7 @@ extension ProbeTests {
         _ = try await web.evaluateJavaScript("""
         document.querySelector('section').children[1].onclick = () => {
             document.body.replaceChildren(document.createTextNode('Inline desktop'));
+            document.body.setAttribute('data-sample-viewer', '');
         }; void 0
         """)
         await original.connect(ember)
@@ -325,6 +326,41 @@ extension ProbeTests {
         XCTAssertFalse(replacement === original)
         try await settle(replacement) { replacement.cards.contains(ember) }
         XCTAssertNil(replacement.session)
+    }
+
+    @MainActor
+    func testInertClickKeepsTheDirectory() async throws {
+        let browser = try await sample()
+        let selected = try XCTUnwrap(browser.cards.first)
+        browser.replaceDirectory = { _ in XCTFail("No viewer appeared") }
+        browser.present = { _ in XCTFail("No session should be created") }
+        _ = try await browser.web.evaluateJavaScript("document.querySelector('button').onclick = null")
+        await browser.connect(selected)
+        XCTAssertNil(browser.session)
+        XCTAssertNotNil(browser.connectionIssue)
+        XCTAssertTrue(browser.cards.contains(selected))
+        XCTAssertFalse(browser.connecting)
+    }
+
+    @MainActor
+    func testDelayedPopupKeepsTheSelectedMachine() async throws {
+        let browser = try await sample()
+        let selected = try XCTUnwrap(browser.cards.first)
+        var children: [Browser] = []
+        browser.replaceDirectory = { _ in XCTFail("The directory must stay in place") }
+        browser.present = { children.append($0) }
+        _ = try await browser.web.evaluateJavaScript("""
+            const button = document.querySelector('button')
+            const later = button.onclick
+            button.onclick = () => setTimeout(later, 600)
+            void 0
+            """)
+        await browser.connect(selected)
+        XCTAssertEqual(children.count, 1)
+        XCTAssertEqual(children.first?.session, selected)
+        XCTAssertNil(browser.session)
+        XCTAssertNil(browser.connectionIssue)
+        XCTAssertTrue(browser.cards.contains(selected))
     }
 
     @MainActor

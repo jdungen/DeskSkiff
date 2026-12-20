@@ -8,8 +8,15 @@ target=/Applications/DeskSkiff.app
 python3 -B scripts/updates.py check --app "$source_app"
 [[ ! -L "$target" ]] || { echo 'Refusing to replace a symbolic link' >&2; exit 1; }
 if [[ -e "$target" ]]; then
+    # Match only the installed executable, without reading process arguments.
+    # shellcheck disable=SC2009
+    if ps -axo comm= | grep -Fx "$target/Contents/MacOS/DeskSkiff" > /dev/null; then
+        echo 'Quit the installed DeskSkiff and retry installation. Its active session has been left alone.' >&2
+        exit 1
+    fi
     info="$target/Contents/Info.plist"
-    [[ $(plutil -extract CFBundleIdentifier raw "$info") == com.omarshahine.DeskSkiff ]] || exit 1
+    [[ $(plutil -extract CFBundleIdentifier raw "$info") == com.omarshahine.DeskSkiff ]] ||
+        { echo 'Refusing to replace an app with a different bundle identifier' >&2; exit 1; }
     current=$(plutil -extract CFBundleVersion raw "$info")
     incoming=$(plutil -extract CFBundleVersion raw "$source_app/Contents/Info.plist")
     [[ "$current" =~ ^[0-9]+$ && "$incoming" =~ ^[0-9]+$ && "$current" -le "$incoming" ]] ||

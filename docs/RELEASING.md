@@ -28,7 +28,7 @@ A draft GitHub prerelease holds the ZIP, checksum and appcast. The script downlo
 
 ## Install on the build Mac
 
-After publication the script installs the verified app in `/Applications/DeskSkiff.app`. It leaves an existing session running until the user quits. For a local development build, run `scripts/install.sh` with the absolute path to the built DeskSkiff.app. The installer checks the signature, bundle ID, version and updater settings before replacing a copy. If installation fails after publication, retry only this installation step from the verified build.
+After publication the script installs the verified app in `/Applications/DeskSkiff.app`. It refuses to replace a running copy at that path. Quit it before installing. For a local development build, run `scripts/install.sh` with the absolute path to the built DeskSkiff.app. The installer checks the signature, bundle ID, version and updater settings before replacing a copy. If installation fails after publication, retry only this installation step from the verified build.
 
 ## Verify
 
