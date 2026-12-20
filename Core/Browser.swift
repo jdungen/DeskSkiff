@@ -52,6 +52,8 @@ final class Browser: NSObject, WKNavigationDelegate, WKUIDelegate, NSWindowDeleg
     private(set) var connecting = false
     private(set) var connectionIssue: String?
     private(set) var videoPlaying = false
+    private(set) var audio: ViewerAudio = .unknown
+    @ObservationIgnored private var audioRevision = 0
     private(set) var waitingReason = "Waiting for video"
     private(set) var pasteBusy = false
     private(set) var pasteNotice = ""
@@ -281,6 +283,7 @@ final class Browser: NSObject, WKNavigationDelegate, WKUIDelegate, NSWindowDeleg
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
         cancelPaste()
+        resetAudio()
         videoCheck?.cancel()
         videoPlaying = false
         revision += 1
@@ -340,6 +343,7 @@ final class Browser: NSObject, WKNavigationDelegate, WKUIDelegate, NSWindowDeleg
         guard (error as? URLError)?.code != .cancelled else { return }
         directoryFailed = true
         cancelPaste()
+        resetAudio()
         videoPlaying = false
         pageNumber += 1
         connectionIssue = nil
@@ -389,6 +393,21 @@ final class Browser: NSObject, WKNavigationDelegate, WKUIDelegate, NSWindowDeleg
 
     var hasViewer: Bool { viewerAddress != nil && web.url == viewerAddress && origin == Access.home.host() }
 
+    private func resetAudio() {
+        audioRevision += 1
+        audio = .unknown
+    }
+
+    func toggleAudio() async {
+        guard !sample, popup != nil, videoPlaying, !loading, hasViewer,
+              let address = viewerAddress, audio == .muted || audio == .unmuted else { return }
+        audioRevision += 1
+        let revision = audioRevision
+        let result = await ViewerAudio.check(in: web, address: address, muted: audio == .unmuted)
+        guard revision == audioRevision, web.url == address, hasViewer, videoPlaying else { return }
+        audio = result
+    }
+
     // A playing video is a better signal than a successful page load. Check again
     // after playback stops so the window also reflects a reconnect or disconnect.
     private func observeViewer() {
@@ -410,12 +429,19 @@ final class Browser: NSObject, WKNavigationDelegate, WKUIDelegate, NSWindowDeleg
                     if let current, Access.matchesViewer(current, launch: launch) {
                         if viewerAddress != current {
                             cancelPaste()
+                            resetAudio()
                             viewerAddress = current
                         }
                         let playback = await ViewerPaste.playback(in: web, address: current)
                         guard !Task.isCancelled else { return }
                         if waitingReason != playback.message { waitingReason = playback.message }
                         status = playback == .playing
+                        if status {
+                            let revision = audioRevision
+                            let result = await ViewerAudio.check(in: web, address: current)
+                            guard !Task.isCancelled else { return }
+                            if revision == audioRevision && audio != result { audio = result }
+                        }
                     } else {
                         viewerAddress = nil
                         status = false
@@ -425,6 +451,7 @@ final class Browser: NSObject, WKNavigationDelegate, WKUIDelegate, NSWindowDeleg
                 }
                 guard !Task.isCancelled, popup != nil else { return }
                 let playing = status && !loading && web.url == current
+                if !playing && audio != .unknown { resetAudio() }
                 if videoPlaying != playing { videoPlaying = playing }
                 if let session, viewerPlayback.recordFirstPlayback(playing: playing, sample: sample) {
                     library.record(session)
@@ -519,6 +546,7 @@ final class Browser: NSObject, WKNavigationDelegate, WKUIDelegate, NSWindowDeleg
         guard let popup else { return }
         library.unregister(popup)
         videoCheck?.cancel()
+        resetAudio()
         cancelPaste()
         web.stopLoading()
         popup.contentView = nil

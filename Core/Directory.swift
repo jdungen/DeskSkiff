@@ -311,13 +311,14 @@ enum Directory {
     const observer = new MutationObserver(schedule);
     observer.observe(document.documentElement, {subtree:true,childList:true,characterData:true,attributes:true,
         attributeFilter:['aria-checked','checked','aria-hidden','aria-label','title','hidden','class','href']});
-    for (const type of ['popstate','pageshow','change','resize','hashchange']) window.addEventListener(type,schedule,true);
+    const refreshEvents = ['popstate','pageshow','change','resize','hashchange','visibilitychange'];
+    for (const type of refreshEvents) window.addEventListener(type,schedule,true);
     for (const type of ['pointerdown','keydown']) window.addEventListener(type,takeOver,true);
     window.__deskSkiffStop = () => {
       delete window.__deskSkiffStop;
       clearTimeout(timer);
       observer.disconnect();
-      for (const type of ['popstate','pageshow','change','resize','hashchange']) window.removeEventListener(type,schedule,true);
+      for (const type of refreshEvents) window.removeEventListener(type,schedule,true);
       for (const type of ['pointerdown','keydown']) window.removeEventListener(type,takeOver,true);
     };
     update();

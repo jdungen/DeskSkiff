@@ -48,6 +48,12 @@ Remembered windows check Site Manager for your current computers each time they 
 
 **Check where you’re pasting.** A terminal can run commands copied with a newline. Paste sends plain text up to 64 KiB through the viewer’s Clipboard control. Check the remote result before retrying. If the shortcut can’t identify an active viewer and an empty input, use **Clipboard** in the viewer directly.
 
+## Can I hear the remote computer?
+
+Starting with the 0.7.3 source build, choose **Listen** in the session window when Site Manager supplies a live audio track with the video. **Mute** silences just that window. **Waiting for audio** means the track is present but isn’t ready yet.
+
+**Video only** means the remote video stream has no live audio track. DeskSkiff checks again during playback in case audio arrives later. Turning up the volume on your Mac can’t add missing audio.
+
 ## What if my machines don’t appear?
 
 Open **Site Manager** in the toolbar. Check that **Clients → Remote Desktops** shows the cards you expect. Clear filters, scroll the cards into view, and choose **Scan Cards**.

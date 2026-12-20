@@ -22,6 +22,10 @@ DeskSkiff saves a session count up to five and a flag indicating whether it has 
 
 DeskSkiff never checks your GitHub account or adds a star on your behalf. Choosing the star button opens the public repository in your browser. You can dismiss the invitation without contacting GitHub.
 
+## Viewer audio
+
+DeskSkiff checks whether the active remote video stream includes audio. Listen and Mute control playback inside that viewer. DeskSkiff doesn’t record sound, request microphone access, change system volume or start a separate audio connection.
+
 ## Clipboard
 
 The viewer shortcut reads local plain text when you request a paste. It passes the text to Site Manager’s Clipboard control for delivery to the selected machine. A partially completed paste may leave text in the viewer’s panel. Check it before trying again. DeskSkiff doesn’t log that text, retry automatically or continuously sync clipboards.

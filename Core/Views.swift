@@ -42,7 +42,8 @@ struct PopupView: View {
             if !browser.sample {
                 if browser.hasViewer {
                     ViewerHeader(origin: browser.origin, playing: browser.videoPlaying,
-                                 busy: browser.pasteBusy, notice: browser.pasteNotice, waiting: browser.waitingReason) {
+                                 busy: browser.pasteBusy, notice: browser.pasteNotice, waiting: browser.waitingReason,
+                                 audio: browser.audio, onAudio: { Task { await browser.toggleAudio() } }) {
                         browser.pasteFromMac()
                     }
                 } else {
@@ -66,12 +67,19 @@ private struct ViewerHeader: View {
     let busy: Bool
     let notice: String
     var waiting = "Waiting for video"
+    var audio: ViewerAudio = .unknown
+    var onAudio: () -> Void = {}
     let onPaste: () -> Void
 
     private var status: String {
         if !notice.isEmpty { return notice }
         if busy { return "Preparing paste…" }
-        return playing ? "Video playing" : waiting
+        guard playing else { return waiting }
+        switch audio {
+        case .videoOnly: return "Video only"
+        case .waiting: return "Waiting for audio"
+        default: return "Video playing"
+        }
     }
 
     var body: some View {
@@ -83,9 +91,16 @@ private struct ViewerHeader: View {
                     .frame(width: 7, height: 7)
                 Text(verbatim: status)
             }
-            .help(status)
+            .help(audio == .videoOnly ? "UniFi isn’t sending an audio track for this desktop." : status)
             .layoutPriority(1)
             Spacer(minLength: 0)
+            if playing && (audio == .muted || audio == .unmuted) {
+                Button(audio == .muted ? "Listen" : "Mute",
+                       systemImage: audio == .muted ? "speaker.slash" : "speaker.wave.2",
+                       action: onAudio)
+                    .help(audio == .muted ? "Play remote audio on this Mac" : "Mute this viewer")
+                    .layoutPriority(2)
+            }
             Button(action: onPaste) {
                 Label("Paste Text  ⌘V", systemImage: "doc.on.clipboard")
             }

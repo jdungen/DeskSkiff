@@ -151,6 +151,27 @@ extension ProbeTests {
     }
 
     @MainActor
+    func testReturningToVisibleDirectoryRescansWithoutReloading() async throws {
+        let browser = Browser(sample: false)
+        browser.web.loadHTMLString("""
+            <!doctype html>
+            <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+            <label>Remote Desktops<input type=checkbox checked></label>
+            <div style="width:210px;height:160px;cursor:pointer;display:none">
+              <span style="display:block">Office</span><span style="display:block">Home</span>
+            </div>
+            """, baseURL: Access.clients)
+        try await settle(browser) { browser.note.hasPrefix("Waiting for desktop cards") }
+        // Style-only layout changes don't reach the directory's mutation observer.
+        _ = try await browser.web.evaluateJavaScript("""
+            document.querySelector('div').style.display = 'block';
+            document.dispatchEvent(new Event('visibilitychange', { bubbles: true }));
+            """)
+        try await settle(browser) { browser.cards.map(\.name) == ["Office"] }
+        XCTAssertEqual(browser.web.url, Access.clients)
+    }
+
+    @MainActor
     func testLiveCodePathOnLocalHTML() async throws {
         // Give a local HTML string the Site Manager base URL for origin checks.
         // The page has no remote resources. Navigation and card clicks are counted locally.
