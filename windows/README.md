@@ -23,12 +23,13 @@ your **Remote Desktops** cards. Double-click a machine to open it in its own win
 | Find a machine | Type part of its name or site. Switch between gallery and list in the toolbar. |
 | Return to a favorite | Click its star, or use **Recent** for the last 20 desktops where playback was detected. |
 | Switch windows | Choose **Open Sessions** and click **Show**. |
-| Paste local text | Click the remote desktop and press **Ctrl+V**, or click **Paste Text**. |
+| Paste local text | Click the remote desktop and press **Ctrl+Shift+V**, or click **Paste Text**. |
 | Open another window | **Ctrl+N**, or **⋯ → New Window**. |
 
-**Paste goes one way.** Ctrl+V sends plain text (up to 64 KiB) from this PC to the remote computer through the
-viewer's Clipboard panel. Copying from the remote computer back to this PC isn't supported. Ctrl+V is intercepted
-in session windows, so use **Ctrl+Shift+V** if you need the remote computer's own paste shortcut. Check where
+**Paste goes one way.** Ctrl+Shift+V sends plain text (up to 64 KiB) from this PC to the remote computer through
+the viewer's own **Clipboard** panel, so it only works where Site Manager shows that panel. Copying from the remote
+computer back to this PC isn't supported. Plain **Ctrl+V** is left alone and goes to the remote computer, so copy
+and paste inside the remote session works as usual. (The Mac app uses ⌘V, which doesn't clash there.) Check where
 you're pasting: a terminal can run commands copied with a newline.
 
 ## How it differs from the Mac app
@@ -68,6 +69,12 @@ compiles (`EnableWindowsTargeting`) but can't run.
 Push a tag `windows-v<version>` (for example `windows-v0.1.0-beta.1`). The `Windows` workflow tests, publishes
 x64 and arm64 builds, and creates a prerelease with ZIPs and `SHA256SUMS`. Tags never collide with the Mac app's
 `v*` tags.
+
+## Keeping the scripts in sync
+
+The scripts in `src/DeskSkiff.App/Scripts` were taken from upstream commit
+[`1078dfd1c937`](https://github.com/omarshahine/DeskSkiff/commit/1078dfd1c937a7cc4cfb019503d341ad15c4090c). After an upstream change, run
+`python3 scripts/sync-scripts.py <path to the DeskSkiff checkout>` from `windows/` and review the diff.
 
 ## About this fork
 

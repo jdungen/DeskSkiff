@@ -50,7 +50,10 @@ public static class Paste
     public static string PlaybackMessage(string state) =>
         Playback.TryGetValue(state, out var message) ? message : Playback["unavailable"];
 
-    /// <summary>Exactly Ctrl+V: no Shift, Alt or Windows key.</summary>
+    /// <summary>
+    /// Exactly Ctrl+Shift+V. Plain Ctrl+V stays with the remote computer, so copy and paste
+    /// inside the remote session keeps working (Jan, 20-12-2026).
+    /// </summary>
     public static bool IsPasteShortcut(bool ctrl, bool shift, bool alt, bool win, char key) =>
-        ctrl && !shift && !alt && !win && char.ToUpperInvariant(key) == 'V';
+        ctrl && shift && !alt && !win && char.ToUpperInvariant(key) == 'V';
 }

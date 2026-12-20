@@ -37,8 +37,8 @@ public sealed class ViewerWindow : Window
     private readonly Button audioButton = new() { Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(8, 0, 0, 0) };
     private readonly Button pasteButton = new()
     {
-        Content = "Paste Text  Ctrl+V", Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(8, 0, 0, 0),
-        ToolTip = "Paste plain text from this PC into the active remote desktop (Ctrl+V).",
+        Content = "Paste Text  Ctrl+Shift+V", Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(8, 0, 0, 0),
+        ToolTip = "Paste plain text from this PC into the active remote desktop (Ctrl+Shift+V). Ctrl+V stays with the remote computer.",
     };
     private readonly Grid header = new() { Margin = new Thickness(12, 6, 12, 6) };
     private readonly TextBlock noteText = new()
@@ -209,7 +209,7 @@ public sealed class ViewerWindow : Window
             ["address"] = address.OriginalString,
             ["operation"] = operation,
             ["contents"] = text,
-        });
+        }, userGesture: operation is "prepare" or "send");
     }
 
     private static string AsString(JsonElement value, string fallback) =>
@@ -246,7 +246,7 @@ public sealed class ViewerWindow : Window
             {
                 ["address"] = address.OriginalString,
                 ["action"] = muted is null ? "inspect" : muted.Value ? "mute" : "listen",
-            });
+            }, userGesture: muted is not null);
             if (CurrentUrl != address || loading) return "unknown";
             return AsString(value, "unknown") is var raw && raw is "videoOnly" or "waiting" or "muted" or "unmuted" ? raw : "unknown";
         }
@@ -344,7 +344,7 @@ public sealed class ViewerWindow : Window
     [DllImport("user32.dll")]
     private static extern uint GetClipboardSequenceNumber();
 
-    private static bool CtrlVOnly(KeyEventArgs e) =>
+    private static bool PasteKeys(KeyEventArgs e) =>
         Paste.IsPasteShortcut(
             ctrl: Keyboard.Modifiers.HasFlag(ModifierKeys.Control),
             shift: Keyboard.Modifiers.HasFlag(ModifierKeys.Shift),
@@ -352,15 +352,15 @@ public sealed class ViewerWindow : Window
             win: Keyboard.Modifiers.HasFlag(ModifierKeys.Windows),
             key: (e.Key == Key.System ? e.SystemKey : e.Key) == Key.V ? 'V' : '\0');
 
-    // WebView2 forwards accelerator keys such as Ctrl+V here before the page sees them.
+    // WebView2 forwards accelerator keys such as Ctrl+Shift+V here before the page sees them.
     private void OnWebKeyDown(object sender, KeyEventArgs e)
     {
-        if (CtrlVOnly(e) && PasteFromPc(shortcut: true, repeating: e.IsRepeat, webFocused: true)) e.Handled = true;
+        if (PasteKeys(e) && PasteFromPc(shortcut: true, repeating: e.IsRepeat, webFocused: true)) e.Handled = true;
     }
 
     private void OnWindowKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Handled || ReferenceEquals(e.OriginalSource, web) || !CtrlVOnly(e)) return;
+        if (e.Handled || ReferenceEquals(e.OriginalSource, web) || !PasteKeys(e)) return;
         if (PasteFromPc(shortcut: true, repeating: e.IsRepeat, webFocused: false)) e.Handled = true;
     }
 

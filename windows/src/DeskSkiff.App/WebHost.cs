@@ -16,7 +16,9 @@ public static class WebHost
     // web view that stays rendered behind the gallery.
     private const string BrowserArguments =
         "--disable-background-timer-throttling --disable-renderer-backgrounding " +
-        "--disable-backgrounding-occluded-windows";
+        "--disable-backgrounding-occluded-windows " +
+        // Listen comes from a native button, so the page itself has no user activation.
+        "--autoplay-policy=no-user-gesture-required";
 
     private static Task<CoreWebView2Environment>? environment;
 
@@ -152,7 +154,8 @@ public sealed class ScriptWorld
     }
 
     /// <summary>Calls a script body with JSON-encoded arguments and awaits its promise.</summary>
-    public async Task<JsonElement> CallAsync(string body, IReadOnlyDictionary<string, object?> arguments)
+    public async Task<JsonElement> CallAsync(string body, IReadOnlyDictionary<string, object?> arguments,
+        bool userGesture = false)
     {
         var expression = ScriptCall.Build(body, arguments);
         for (var attempt = 0; ; attempt++)
@@ -175,7 +178,7 @@ public sealed class ScriptWorld
                     contextId = id,
                     awaitPromise = true,
                     returnByValue = true,
-                    userGesture = false,
+                    userGesture,
                 }));
             }
             catch (Exception) when (attempt == 0)

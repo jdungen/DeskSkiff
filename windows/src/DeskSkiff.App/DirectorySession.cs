@@ -81,6 +81,7 @@ public sealed class DirectorySession
 
     private Uri? Current => WebHost.Parse(Web.CoreWebView2?.Source);
 
+    // Only "connect" follows a native click; it may need activation to open the viewer pop-up.
     private Task<JsonElement> RunAsync(string operation, Desktop? item = null, int ticket = 0) =>
         world!.CallAsync(WebHost.Script("directory.js"), new Dictionary<string, object?>
         {
@@ -94,7 +95,7 @@ public sealed class DirectorySession
             ["site"] = item?.Site ?? "",
             ["expectedLink"] = item?.HasAnchor ?? false,
             ["expectedID"] = item?.LinkId ?? "",
-        });
+        }, userGesture: operation == "connect");
 
     private void OnDirectoryMessage(string payload)
     {

@@ -19,14 +19,14 @@ public class PasteTests
     }
 
     [Theory]
-    [InlineData(true, false, false, false, 'V', true)]
-    [InlineData(true, false, false, false, 'v', true)]
-    [InlineData(true, true, false, false, 'V', false)]
-    [InlineData(true, false, true, false, 'V', false)]
-    [InlineData(true, false, false, true, 'V', false)]
-    [InlineData(false, false, false, false, 'V', false)]
-    [InlineData(true, false, false, false, 'C', false)]
-    public void OnlyPlainCtrlVPastes(bool ctrl, bool shift, bool alt, bool win, char key, bool expected) =>
+    [InlineData(true, true, false, false, 'V', true)]
+    [InlineData(true, true, false, false, 'v', true)]
+    [InlineData(true, false, false, false, 'V', false)]
+    [InlineData(true, true, true, false, 'V', false)]
+    [InlineData(true, true, false, true, 'V', false)]
+    [InlineData(false, true, false, false, 'V', false)]
+    [InlineData(true, true, false, false, 'C', false)]
+    public void OnlyCtrlShiftVPastesFromThisPc(bool ctrl, bool shift, bool alt, bool win, char key, bool expected) =>
         Assert.Equal(expected, Paste.IsPasteShortcut(ctrl, shift, alt, win, key));
 
     [Fact]
