@@ -1,18 +1,18 @@
-## DeskSkiff 0.7.1 beta for macOS 26 and later
+## DeskSkiff 0.7.2 beta for macOS 26 and later
 
-Already using 0.7.0? Choose **DeskSkiff → Check for Updates…** to upgrade. Finish any live sessions before installing.
+Already using DeskSkiff? Choose **DeskSkiff → Check for Updates…** to upgrade. Finish any live sessions before installing.
 
 ### What’s new
 
-- **About DeskSkiff** now shows your version and build, with links to GitHub and the issue tracker.
-- Choose **Star DeskSkiff on GitHub** in the app menu to visit the repository. After five live sessions you may see a one-time invitation in About. No popups during a session.
-- The app shares a single Sparkle updater across its windows.
+- **Remember sign-in on this Mac** now takes you straight to your computers on launch. If the box is already checked, you’re all set. If your session expires, DeskSkiff shows the sign-in page.
+- Choose **File → Show Welcome Window** to change that setting without interrupting a session. Private windows still start at Welcome.
+- **Help → Offline Sample** opens a gallery of fictional computers, even when you’re signed in.
 
 ### First install
 
 Download the DeskSkiff ZIP below, unzip it, and move DeskSkiff.app into Applications. Quit an older copy before opening the beta. The app is signed with Developer ID and notarized by Apple.
 
-- Try **Offline Sample** or sign in with **Open Site Manager** to discover paired desktops.
+- Try **Help → Offline Sample** or sign in with **Open Site Manager** to discover paired desktops.
 - Search the gallery, star favorites and double-click a machine to open its own window.
 - Focus a remote text field and use **⌘V** for plain text. Check the destination before pasting.
 - Choose **DeskSkiff → Check for Updates…** to check for another beta. Automatic installation is optional.

@@ -8,8 +8,8 @@ export ASC_BYPASS_KEYCHAIN=1 ASC_TELEMETRY_DISABLED=1
 die() { printf '%s\n' "$*" >&2; exit 1; }
 mode="${1:-}"
 case "$mode" in
-    --init-feed|--publish-beta|--publish-beta-for-sparkle-test) ;;
-    *) die 'Use --init-feed, --publish-beta or --publish-beta-for-sparkle-test.' ;;
+    --init-feed|--install-local|--publish-beta|--publish-beta-for-sparkle-test) ;;
+    *) die 'Use --init-feed, --install-local, --publish-beta or --publish-beta-for-sparkle-test.' ;;
 esac
 [[ "$(git remote get-url origin)" == "https://github.com/$repo.git" ||
    "$(git remote get-url origin)" == "git@github.com:$repo.git" ]] || die "Unexpected origin"
@@ -23,7 +23,9 @@ result=$(gh run list --repo "$repo" --workflow ci.yml --branch main --event push
     --limit 1 --json conclusion --jq '.[0].conclusion')
 [[ "$result" == success ]] || die "CI must pass on the exact main revision"
 read -r version build tag archive < <(python3 -B scripts/updates.py version)
-: "${SPARKLE_PRIVATE_KEY:?Set the signing seed in your local release environment}"
+if [[ "$mode" != --install-local ]]; then
+    : "${SPARKLE_PRIVATE_KEY:?Set the signing seed in your local release environment}"
+fi
 # Only pass the signing seed to the appcast builder.
 export -n SPARKLE_PRIVATE_KEY
 base=$(git ls-remote origin refs/heads/updates | cut -f1)
@@ -135,6 +137,12 @@ for entry in Path(sys.argv[1]).rglob("*"):
 CHECK
 python3 -B scripts/updates.py check --app "$dest/check/DeskSkiff.app"
 xcrun stapler validate "$dest/check/DeskSkiff.app"
+if [[ "$mode" == --install-local ]]; then
+    check_source
+    scripts/install.sh "$dest/check/DeskSkiff.app"
+    printf 'Installed %s build %s locally from %s\n' "$version" "$build" "$sha"
+    exit 0
+fi
 sign_feed --archive "$dest/$archive"
 (cd "$dest" && shasum -a 256 "$archive" > SHA256SUMS)
 check_source

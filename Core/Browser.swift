@@ -37,6 +37,7 @@ final class Browser: NSObject, WKNavigationDelegate, WKUIDelegate, NSWindowDeleg
     var origin = ""
     var loading = false
     private(set) var requiresSignIn = false
+    private(set) var directoryFailed = false
     var openedChild = false
     private(set) var session: Desktop?
     private(set) var connecting = false
@@ -267,6 +268,7 @@ final class Browser: NSObject, WKNavigationDelegate, WKUIDelegate, NSWindowDeleg
         cards = []
         note = ""
         origin = ""
+        directoryFailed = false
         loading = true
     }
 
@@ -315,6 +317,7 @@ final class Browser: NSObject, WKNavigationDelegate, WKUIDelegate, NSWindowDeleg
     private func failed(_ error: Error?) {
         loading = false
         guard (error as? URLError)?.code != .cancelled else { return }
+        directoryFailed = true
         cancelPaste()
         videoPlaying = false
         pageNumber += 1

@@ -26,11 +26,13 @@ The universal app runs on Apple silicon and Intel Macs with **macOS 26 or later*
 
 Quit any earlier copy, unzip the download, and drag **DeskSkiff.app** to Applications. Open it from there. Sparkle handles future updates.
 
-Try **Offline Sample** to explore the gallery with fictional machines. To connect to a real computer, you’ll need a Site Manager account with access to an already paired remote desktop.
+Choose **Help → Offline Sample** to explore the gallery with fictional machines. To connect to a real computer, you’ll need a Site Manager account with access to an already paired remote desktop.
 
-1. Choose **Open Site Manager**. Sign in with your password and verification method.
+1. To go straight to your computers on future launches, select **Remember sign-in on this Mac**. Choose **Open Site Manager** and sign in with your password and verification method.
 2. DeskSkiff looks for the **Remote Desktops** cards in Clients. The gallery opens automatically when it finds your computers.
 3. **Double-click a machine** or choose **Connect**. When you’re done, use **Quit** in the viewer and confirm **End Session**.
+
+Remembered windows check Site Manager for your current computers each time they open. If your session expires, sign in again and the gallery will return. Choose **File → Show Welcome Window** to change the preference or use a passkey in your browser. Turning off the checkbox applies to new windows and leaves open sessions alone.
 
 ## Working with desktops
 

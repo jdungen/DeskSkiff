@@ -5,13 +5,14 @@ import WebKit
     private static let updates = Updates()
 
     var body: some Scene {
-        WindowGroup("DeskSkiff") {
-            StartView()
+        WindowGroup("DeskSkiff", for: WindowRequest.self) { $request in
+            StartView(request: $request)
                 .frame(minWidth: 920, minHeight: 550)
         }
         .defaultSize(width: 1280, height: 820)
         .commands {
             AboutCommands()
+            DirectoryCommands()
             UpdateCommands(updates: Self.updates)
         }
 
@@ -24,59 +25,93 @@ import WebKit
     }
 }
 
+private struct DirectoryCommands: Commands {
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some Commands {
+        CommandGroup(after: .newItem) {
+            Button("Show Welcome Window") { openWindow(value: WindowRequest.welcome) }
+        }
+        CommandGroup(after: .help) {
+            Button("Offline Sample") { openWindow(value: WindowRequest.sample) }
+        }
+    }
+}
+
 private struct StartView: View {
+    @Binding var request: WindowRequest?
+    @State private var launch: DirectoryLaunch?
     @State private var browser: Browser?
-    @AppStorage("rememberSiteManager") private var remember = false
+    @AppStorage(DirectoryLaunch.rememberKey) private var remember = false
 
     var body: some View {
         if let browser {
-            WorkspaceView(browser: browser)
+            WorkspaceView(browser: browser, restoring: launch == .remembered)
                 .id(ObjectIdentifier(browser))
                 .onAppear {
                     browser.replaceDirectory = { replacement in self.browser = replacement }
                 }
                 .onDisappear { browser.replaceDirectory = nil }
+        } else if launch == .welcome {
+            welcome
         } else {
-            VStack(spacing: 22) {
-                VStack(spacing: 7) {
-                    Image(nsImage: NSApplication.shared.applicationIconImage)
-                        .resizable().scaledToFit().frame(width: 106, height: 106)
-                    Text("DeskSkiff").font(.system(size: 34, weight: .bold))
-                    Text(appVersion).font(.caption).foregroundStyle(.secondary)
-                    Text("Find and open remote desktops across your sites.")
-                        .foregroundStyle(.secondary)
+            ProgressView("Finding computers…")
+                .onAppear {
+                    // Resolve once per window. Editing the toggle on Welcome must
+                    // never initiate a connection or restart another window.
+                    guard launch == nil else { return }
+                    let route = DirectoryLaunch(request: request)
+                    launch = route
+                    if let session = route.makeBrowser() { open(session) }
                 }
-                VStack(spacing: 14) {
-                    Button("Open Site Manager") { open(sample: false) }
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.large)
-                        .keyboardShortcut(.defaultAction)
-                    Text("Sign in with your password and verification method. The gallery opens as soon as DeskSkiff finds your desktops.")
-                        .foregroundStyle(.secondary)
-                    Toggle("Remember sign-in on this Mac", isOn: $remember)
-                        .help("Use a persistent web profile. Turn this off to open private windows instead. Sign out in the site to end a saved session.")
-                    Text(remember ? "Keep sign-in, favorites and recent machine names on this Mac." : "Private windows share a sign-in until you quit.")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-                Divider()
-                VStack(spacing: 8) {
-                    Link(destination: Access.clients) {
-                        Label("Open in Browser for Passkeys", systemImage: "safari")
-                    }
-                    Text("Passkey sessions stay in the browser. They don’t sign you in here.")
-                        .font(.callout).foregroundStyle(.secondary)
-                }
-                Button("Offline Sample") { open(sample: true) }
-                    .buttonStyle(.borderless)
-            }
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: 398)
-            .padding(24)
         }
     }
 
-    private func open(sample: Bool) {
-        let session = Browser(sample: sample, remember: !sample && remember)
+    private var welcome: some View {
+        VStack(spacing: 22) {
+            VStack(spacing: 7) {
+                Image(nsImage: NSApplication.shared.applicationIconImage)
+                    .resizable().scaledToFit().frame(width: 106, height: 106)
+                Text("DeskSkiff").font(.system(size: 34, weight: .bold))
+                Text(appVersion).font(.caption).foregroundStyle(.secondary)
+                Text("Find and open remote desktops across your sites.")
+                    .foregroundStyle(.secondary)
+            }
+            VStack(spacing: 14) {
+                Button("Open Site Manager") {
+                    request = nil
+                    open(Browser(sample: false, remember: remember))
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .keyboardShortcut(.defaultAction)
+                Text("Sign in with your password and verification method. The gallery opens as soon as DeskSkiff finds your desktops.")
+                    .foregroundStyle(.secondary)
+                Toggle("Remember sign-in on this Mac", isOn: $remember)
+                    .help("Use a persistent web profile. Turn this off to open private windows instead. Sign out in the site to end a saved session.")
+                Text(remember ? "Open my computers automatically and save sign-in, favorites and recent machine names on this Mac." : "Private windows share a sign-in until you quit.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Divider()
+            VStack(spacing: 8) {
+                Link(destination: Access.clients) {
+                    Label("Open in Browser for Passkeys", systemImage: "safari")
+                }
+                Text("Passkey sessions stay in the browser. They don’t sign you in here.")
+                    .font(.callout).foregroundStyle(.secondary)
+            }
+            Button("Try Offline Sample", systemImage: "desktopcomputer") {
+                request = .sample
+                open(Browser(sample: true))
+            }
+            .help("Explore the gallery with fictional computers. No sign-in required.")
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: 398)
+        .padding(24)
+    }
+
+    private func open(_ session: Browser) {
         browser = session
         session.start()
     }
@@ -179,11 +214,17 @@ let appVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionS
 
 struct WorkspaceView: View {
     let browser: Browser
+    @State private var restoring: Bool
     @State private var managerRequested = false
     @State private var filter: CollectionFilter = .all
     @State private var query = ""
     @State private var selected: Desktop.ID?
     @State private var listMode = false
+
+    init(browser: Browser, restoring: Bool = false) {
+        self.browser = browser
+        _restoring = State(initialValue: restoring)
+    }
 
     private var machines: [Desktop] { browser.library.machines(browser.cards) }
     private var signedInDirectory: Bool {
@@ -209,9 +250,9 @@ struct WorkspaceView: View {
             .navigationSplitViewColumnWidth(min: 205, ideal: 245, max: 330)
         } detail: {
             ZStack {
-                WebContent(browser: browser, covered: showingGallery)
-                    .allowsHitTesting(!showingGallery)
-                    .accessibilityHidden(showingGallery)
+                WebContent(browser: browser, covered: showingGallery || restoring)
+                    .allowsHitTesting(!showingGallery && !restoring)
+                    .accessibilityHidden(showingGallery || restoring)
                 if showingGallery {
                     Gallery(browser: browser, items: matches, filter: filter, query: $query,
                             selected: $selected, listMode: listMode) { item in
@@ -258,6 +299,26 @@ struct WorkspaceView: View {
                 }
             }
         }
+        .disabled(restoring)
+        .accessibilityHidden(restoring)
+        .overlay {
+            if restoring {
+                VStack(spacing: 18) {
+                    ProgressView("Finding computers…")
+                    Button("Show Site Manager") { restoring = false }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(.background)
+                .task {
+                    // Let the user inspect an empty directory or an unexpected page.
+                    do { try await Task.sleep(for: .seconds(6)) } catch { return }
+                    restoring = false
+                }
+            }
+        }
+        .onChange(of: showingGallery || browser.requiresSignIn || browser.directoryFailed, initial: true) { _, ready in
+            if ready { restoring = false }
+        }
         .onChange(of: browser.requiresSignIn) {
             if browser.requiresSignIn {
                 managerRequested = false
@@ -286,5 +347,5 @@ struct WorkspaceView: View {
 
 
 #Preview("Welcome") {
-    StartView().frame(width: 960, height: 650)
+    StartView(request: .constant(.welcome)).frame(width: 960, height: 650)
 }

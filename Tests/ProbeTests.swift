@@ -389,6 +389,86 @@ private final class RequestRecorder: NSObject, WKNavigationDelegate {
 
 extension ProbeTests {
     @MainActor
+    func testWelcomeAndOptOutDoNotOpenAnyWebProfile() throws {
+        let suite = UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let firstWindow = DirectoryLaunch(request: nil, defaults: defaults)
+        XCTAssertNil(firstWindow.makeBrowser())
+        defaults.set(true, forKey: "rememberSiteManager")
+        XCTAssertNil(firstWindow.makeBrowser(), "Toggling the preference must not auto-connect this window")
+        XCTAssertNil(DirectoryLaunch(request: .welcome, defaults: defaults).makeBrowser())
+        defaults.set(false, forKey: "rememberSiteManager")
+        XCTAssertNil(DirectoryLaunch(request: nil, defaults: defaults).makeBrowser())
+    }
+
+    @MainActor
+    func testRememberedLaunchRequestsOnlyClients() async throws {
+        let suite = UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        // Use the preference key from earlier builds to catch accidental migrations.
+        defaults.set(true, forKey: "rememberSiteManager")
+        let directory = try XCTUnwrap(DirectoryLaunch(request: nil, defaults: defaults).makeBrowser())
+        XCTAssertTrue(directory.web.configuration.websiteDataStore.isPersistent)
+        XCTAssertTrue(directory.library === MachineLibrary.remembered)
+        XCTAssertTrue(directory.cards.isEmpty)
+        XCTAssertNil(directory.session)
+        let recorder = RequestRecorder()
+        directory.web.navigationDelegate = recorder
+        directory.start()
+        try await settle(directory) { !recorder.requests.isEmpty }
+        XCTAssertEqual(recorder.requests, [Access.clients])
+        XCTAssertFalse(directory.openedChild)
+    }
+
+    @MainActor
+    func testExplicitSampleIgnoresRememberedProfile() async throws {
+        let suite = UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(true, forKey: "rememberSiteManager")
+        let directory = try XCTUnwrap(DirectoryLaunch(request: .sample, defaults: defaults).makeBrowser())
+        XCTAssertFalse(directory.web.configuration.websiteDataStore.isPersistent)
+        XCTAssertTrue(directory.library === MachineLibrary.sample)
+        directory.start()
+        try await settle(directory) { directory.cards.count == 3 }
+        XCTAssertEqual(directory.web.url?.absoluteString, "about:blank")
+        XCTAssertEqual(directory.cards.map(\.name), ["Aurora", "Ember", "Quartz"])
+        XCTAssertTrue(defaults.bool(forKey: "rememberSiteManager"))
+    }
+
+    @MainActor
+    func testInterruptedStartupRevealsRecoveryAndClearsFailureOnRetry() throws {
+        let directory = try XCTUnwrap(DirectoryLaunch.remembered.makeBrowser())
+        directory.webView(directory.web, didFailProvisionalNavigation: nil, withError: URLError(.cancelled))
+        XCTAssertFalse(directory.directoryFailed)
+        directory.webView(directory.web, didFailProvisionalNavigation: nil, withError: URLError(.notConnectedToInternet))
+        XCTAssertTrue(directory.directoryFailed)
+        XCTAssertTrue(directory.cards.isEmpty)
+        directory.webView(directory.web, didStartProvisionalNavigation: nil)
+        XCTAssertFalse(directory.directoryFailed)
+    }
+
+    @MainActor
+    func testRememberedLaunchShowsExpiredSignInThenDiscoversCards() async throws {
+        let directory = try XCTUnwrap(DirectoryLaunch.remembered.makeBrowser())
+        directory.web.loadHTMLString("""
+        <!doctype html>
+        <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+        <style>.card{width:210px;height:160px;cursor:pointer} .card span{display:block}</style>
+        <input type="password"><span>Remote Desktops</span>
+        <div class="card"><span>Aurora</span><span>Demo Studio</span></div>
+        """, baseURL: Access.clients)
+        try await settle(directory) { directory.requiresSignIn }
+        XCTAssertTrue(directory.cards.isEmpty)
+        _ = try await directory.web.evaluateJavaScript("document.querySelector('input').remove()")
+        try await settle(directory) { directory.cards.map(\.name) == ["Aurora"] }
+        XCTAssertFalse(directory.requiresSignIn)
+        XCTAssertFalse(directory.openedChild)
+    }
+
+    @MainActor
     private func pairedDirectory() async throws -> Browser {
         let directory = Browser(sample: false)
         // In-memory markup with only fictional viewer destinations. Nothing loads over the network.

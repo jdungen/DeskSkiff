@@ -6,7 +6,9 @@ DeskSkiff runs on your Mac. It has no DeskSkiff account service, analytics SDK o
 
 You enter credentials on the provider’s own pages inside WebKit. DeskSkiff uses a shared, memory-only web profile for private windows. Quitting clears that profile. The sample has a separate in-memory profile.
 
-**Remember sign-in on this Mac** lets WebKit persist website data, including cookies. Unchecking the box opens future windows in private mode and leaves the saved session intact. To end the saved session, sign out on the site in a remembered window. Browser passkey sessions are separate.
+**Remember sign-in on this Mac** lets WebKit persist website data, including cookies. When enabled, launching DeskSkiff or opening a new directory window contacts Site Manager automatically to find your computers. Remote sessions still require you to select a computer and connect.
+
+Choose **File → Show Welcome Window** and uncheck the box to use private mode in future windows. The saved session stays intact. To end it, sign out on the site in a remembered window. Browser passkey sessions are separate. **Help → Offline Sample** uses only fictional computers and never uses your saved profile.
 
 ## What the gallery remembers
 

@@ -14,6 +14,8 @@ Use a Mac with Xcode 26 or newer, Git, the authenticated GitHub CLI, the App Sto
 
 Supply the Apple team, App Store Connect API credentials and the Sparkle signing key through the local release environment. The script uses `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_PRIVATE_KEY_PATH` and `SPARKLE_PRIVATE_KEY`. Xcode must be able to sign for development and export a Developer ID Application build. Never put private keys in the repository, command arguments, issues or release notes.
 
+For a local installation ahead of publication, run `scripts/release.sh --install-local` from a clean, pushed main revision with passing CI. This signs and notarizes the app, verifies the extracted ZIP and installs it in Applications. It requires the Apple credentials and an existing update channel. It stops before signing the feed or creating any GitHub release, and needs no Sparkle private key.
+
 For the initial channel only, set `SPARKLE_BIN` to the resolved package’s `SourcePackages/artifacts/sparkle/Sparkle/bin` directory and run `scripts/release.sh --init-feed`. This publishes a signed empty channel and refuses to replace an existing one.
 
 ## Publish
