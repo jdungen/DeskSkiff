@@ -11,7 +11,9 @@ enum CollectionFilter: Hashable {
 final class MachineLibrary {
     static let remembered = MachineLibrary(defaults: .standard)
     static let ephemeral = MachineLibrary()
+    #if DESKSKIFF_SAMPLE
     static let sample = MachineLibrary()
+    #endif
 
     private let defaults: UserDefaults?
     private(set) var favorites: Set<Desktop.ID>

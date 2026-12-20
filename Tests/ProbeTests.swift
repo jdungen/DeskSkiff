@@ -393,13 +393,16 @@ extension ProbeTests {
         let suite = UUID().uuidString
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let firstWindow = DirectoryLaunch(request: nil, defaults: defaults)
-        XCTAssertNil(firstWindow.makeBrowser())
+        var firstWindow = DirectoryLaunch.pending
+        XCTAssertNil(firstWindow.begin(request: nil, defaults: defaults))
+        XCTAssertEqual(firstWindow, .welcome)
         defaults.set(true, forKey: "rememberSiteManager")
-        XCTAssertNil(firstWindow.makeBrowser(), "Toggling the preference must not auto-connect this window")
-        XCTAssertNil(DirectoryLaunch(request: .welcome, defaults: defaults).makeBrowser())
+        XCTAssertNil(firstWindow.begin(request: nil, defaults: defaults), "Toggling must not auto-connect this window")
+        var explicit = DirectoryLaunch.pending
+        XCTAssertNil(explicit.begin(request: .welcome, defaults: defaults))
         defaults.set(false, forKey: "rememberSiteManager")
-        XCTAssertNil(DirectoryLaunch(request: nil, defaults: defaults).makeBrowser())
+        var nextWindow = DirectoryLaunch.pending
+        XCTAssertNil(nextWindow.begin(request: nil, defaults: defaults))
     }
 
     @MainActor
@@ -409,7 +412,11 @@ extension ProbeTests {
         defer { defaults.removePersistentDomain(forName: suite) }
         // Use the preference key from earlier builds to catch accidental migrations.
         defaults.set(true, forKey: "rememberSiteManager")
-        let directory = try XCTUnwrap(DirectoryLaunch(request: nil, defaults: defaults).makeBrowser())
+        var launch = DirectoryLaunch.pending
+        let directory = try XCTUnwrap(launch.begin(request: nil, defaults: defaults))
+        XCTAssertEqual(launch, .restoring)
+        XCTAssertNil(launch.begin(request: nil, defaults: defaults))
+        XCTAssertFalse(directory.hasStartupResult)
         XCTAssertTrue(directory.web.configuration.websiteDataStore.isPersistent)
         XCTAssertTrue(directory.library === MachineLibrary.remembered)
         XCTAssertTrue(directory.cards.isEmpty)
@@ -428,7 +435,9 @@ extension ProbeTests {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         defaults.set(true, forKey: "rememberSiteManager")
-        let directory = try XCTUnwrap(DirectoryLaunch(request: .sample, defaults: defaults).makeBrowser())
+        var launch = DirectoryLaunch.pending
+        let directory = try XCTUnwrap(launch.begin(request: .sample, defaults: defaults))
+        XCTAssertEqual(launch, .active)
         XCTAssertFalse(directory.web.configuration.websiteDataStore.isPersistent)
         XCTAssertTrue(directory.library === MachineLibrary.sample)
         directory.start()
@@ -440,19 +449,19 @@ extension ProbeTests {
 
     @MainActor
     func testInterruptedStartupRevealsRecoveryAndClearsFailureOnRetry() throws {
-        let directory = try XCTUnwrap(DirectoryLaunch.remembered.makeBrowser())
+        let directory = Browser(sample: false, remember: true)
         directory.webView(directory.web, didFailProvisionalNavigation: nil, withError: URLError(.cancelled))
-        XCTAssertFalse(directory.directoryFailed)
+        XCTAssertFalse(directory.hasStartupResult)
         directory.webView(directory.web, didFailProvisionalNavigation: nil, withError: URLError(.notConnectedToInternet))
-        XCTAssertTrue(directory.directoryFailed)
+        XCTAssertTrue(directory.hasStartupResult)
         XCTAssertTrue(directory.cards.isEmpty)
         directory.webView(directory.web, didStartProvisionalNavigation: nil)
-        XCTAssertFalse(directory.directoryFailed)
+        XCTAssertFalse(directory.hasStartupResult)
     }
 
     @MainActor
     func testRememberedLaunchShowsExpiredSignInThenDiscoversCards() async throws {
-        let directory = try XCTUnwrap(DirectoryLaunch.remembered.makeBrowser())
+        let directory = Browser(sample: false, remember: true)
         directory.web.loadHTMLString("""
         <!doctype html>
         <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
@@ -461,10 +470,12 @@ extension ProbeTests {
         <div class="card"><span>Aurora</span><span>Demo Studio</span></div>
         """, baseURL: Access.clients)
         try await settle(directory) { directory.requiresSignIn }
+        XCTAssertTrue(directory.hasStartupResult)
         XCTAssertTrue(directory.cards.isEmpty)
         _ = try await directory.web.evaluateJavaScript("document.querySelector('input').remove()")
         try await settle(directory) { directory.cards.map(\.name) == ["Aurora"] }
         XCTAssertFalse(directory.requiresSignIn)
+        XCTAssertTrue(directory.hasStartupResult)
         XCTAssertFalse(directory.openedChild)
     }
 

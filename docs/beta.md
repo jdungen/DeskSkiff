@@ -6,13 +6,13 @@ Already using DeskSkiff? Choose **DeskSkiff → Check for Updates…** to upgrad
 
 - **Remember sign-in on this Mac** now takes you straight to your computers on launch. If the box is already checked, you’re all set. If your session expires, DeskSkiff shows the sign-in page.
 - Choose **File → Show Welcome Window** to change that setting without interrupting a session. Private windows still start at Welcome.
-- **Help → Offline Sample** opens a gallery of fictional computers, even when you’re signed in.
+- The beta now shows only your computers. The offline sample stays in development builds.
 
 ### First install
 
 Download the DeskSkiff ZIP below, unzip it, and move DeskSkiff.app into Applications. Quit an older copy before opening the beta. The app is signed with Developer ID and notarized by Apple.
 
-- Try **Help → Offline Sample** or sign in with **Open Site Manager** to discover paired desktops.
+- Choose **Open Site Manager** and sign in to discover paired desktops.
 - Search the gallery, star favorites and double-click a machine to open its own window.
 - Focus a remote text field and use **⌘V** for plain text. Check the destination before pasting.
 - Choose **DeskSkiff → Check for Updates…** to check for another beta. Automatic installation is optional.

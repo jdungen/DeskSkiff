@@ -28,7 +28,13 @@ final class Browser: NSObject, WKNavigationDelegate, WKUIDelegate, NSWindowDeleg
     // Keep the private live profile separate from both the sample and the opt-in persistent store.
     private static let liveStore = WKWebsiteDataStore.nonPersistent()
     private static var children: [ObjectIdentifier: Browser] = [:]
+    #if DESKSKIFF_SAMPLE
     let sample: Bool
+    var sampleTitle: String? { sample ? "Offline Sample" : nil }
+    #else
+    var sample: Bool { false }
+    var sampleTitle: String? { nil }
+    #endif
     let library: MachineLibrary
     let web: WKWebView
     private let isChild: Bool
@@ -38,6 +44,9 @@ final class Browser: NSObject, WKNavigationDelegate, WKUIDelegate, NSWindowDeleg
     var loading = false
     private(set) var requiresSignIn = false
     private(set) var directoryFailed = false
+    var hasStartupResult: Bool {
+        requiresSignIn || directoryFailed || (!loading && origin == Access.home.host() && !cards.isEmpty)
+    }
     var openedChild = false
     private(set) var session: Desktop?
     private(set) var connecting = false
@@ -65,8 +74,13 @@ final class Browser: NSObject, WKNavigationDelegate, WKUIDelegate, NSWindowDeleg
 
     init(sample: Bool, supplied: WKWebViewConfiguration? = nil, remember: Bool = false,
          session: Desktop? = nil) {
+        #if DESKSKIFF_SAMPLE
         self.sample = sample
         library = sample ? .sample : (remember ? .remembered : .ephemeral)
+        #else
+        precondition(!sample)
+        library = remember ? .remembered : .ephemeral
+        #endif
         self.remember = remember
         self.session = session
         self.isChild = supplied != nil || session != nil
@@ -92,8 +106,13 @@ final class Browser: NSObject, WKNavigationDelegate, WKUIDelegate, NSWindowDeleg
         visited = false
         enabled = false
         manual = false
-        if sample { web.loadHTMLString(Sample.page, baseURL: nil) }
-        else { web.load(URLRequest(url: Access.clients)) }
+        #if DESKSKIFF_SAMPLE
+        if sample {
+            web.loadHTMLString(Sample.page, baseURL: nil)
+            return
+        }
+        #endif
+        web.load(URLRequest(url: Access.clients))
     }
 
     fileprivate func show(_ result: Listing, ticket: Int) {
@@ -169,9 +188,11 @@ final class Browser: NSObject, WKNavigationDelegate, WKUIDelegate, NSWindowDeleg
         while pending != nil && !Task.isCancelled {
             if !loading {
                 if sample {
+                    #if DESKSKIFF_SAMPLE
                     inline = (try? await web.evaluateJavaScript(
                         "!!document.querySelector('[data-sample-viewer]')", contentWorld: .defaultClient
                     )) as? Bool == true
+                    #endif
                 } else if let url = web.url, url != originalURL, Access.viewerBase(url) != nil {
                     inline = true
                 } else if !alreadyPlaying {
@@ -350,8 +371,10 @@ final class Browser: NSObject, WKNavigationDelegate, WKUIDelegate, NSWindowDeleg
             self?.pasteFromMac(shortcut: true, repeating: repeating) ?? false
         }
         window.contentView = NSHostingView(rootView: PopupView(browser: self))
-        window.title = session.map { $0.name + " · " + $0.site + (sample ? " (Sample)" : "") }
-            ?? (sample ? "Offline Sample" : "Site Manager")
+        window.title = session.map { $0.name + " · " + $0.site } ?? sampleTitle ?? "Site Manager"
+        #if DESKSKIFF_SAMPLE
+        if sample && session != nil { window.title += " (Sample)" }
+        #endif
         window.center()
         popup = window
         if let session {

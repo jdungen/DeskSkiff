@@ -111,6 +111,10 @@ PY
 if LC_ALL=C grep -aq '/Users/' "$app/Contents/MacOS/DeskSkiff"; then
     die "The application contains a local user path"
 fi
+if LC_ALL=C grep -aFq -e 'Offline Sample' -e 'Demo Studio' -e 'Sample desktops' -e 'data-sample-viewer' \
+    "$app/Contents/MacOS/DeskSkiff"; then
+    die "The application contains the development sample"
+fi
 check_source
 ditto -c -k --keepParent "$app" "$dest/notary.zip"
 asc notarization submit --file "$dest/notary.zip" --wait --timeout 30m --output json > "$dest/notary.json"

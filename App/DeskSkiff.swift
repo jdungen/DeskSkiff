@@ -32,24 +32,29 @@ private struct DirectoryCommands: Commands {
         CommandGroup(after: .newItem) {
             Button("Show Welcome Window") { openWindow(value: WindowRequest.welcome) }
         }
+        #if DESKSKIFF_SAMPLE
         CommandGroup(after: .help) {
             Button("Offline Sample") { openWindow(value: WindowRequest.sample) }
         }
+        #endif
     }
 }
 
 private struct StartView: View {
     @Binding var request: WindowRequest?
-    @State private var launch: DirectoryLaunch?
+    @State private var launch = DirectoryLaunch.pending
     @State private var browser: Browser?
     @AppStorage(DirectoryLaunch.rememberKey) private var remember = false
 
     var body: some View {
         if let browser {
-            WorkspaceView(browser: browser, restoring: launch == .remembered)
+            WorkspaceView(browser: browser, restoring: launch == .restoring)
                 .id(ObjectIdentifier(browser))
                 .onAppear {
-                    browser.replaceDirectory = { replacement in self.browser = replacement }
+                    browser.replaceDirectory = { replacement in
+                        launch = .active
+                        self.browser = replacement
+                    }
                 }
                 .onDisappear { browser.replaceDirectory = nil }
         } else if launch == .welcome {
@@ -57,12 +62,7 @@ private struct StartView: View {
         } else {
             ProgressView("Finding computers…")
                 .onAppear {
-                    // Resolve once per window. Editing the toggle on Welcome must
-                    // never initiate a connection or restart another window.
-                    guard launch == nil else { return }
-                    let route = DirectoryLaunch(request: request)
-                    launch = route
-                    if let session = route.makeBrowser() { open(session) }
+                    if let session = launch.begin(request: request) { open(session) }
                 }
         }
     }
@@ -100,11 +100,13 @@ private struct StartView: View {
                 Text("Passkey sessions stay in the browser. They don’t sign you in here.")
                     .font(.callout).foregroundStyle(.secondary)
             }
+            #if DESKSKIFF_SAMPLE
             Button("Try Offline Sample", systemImage: "desktopcomputer") {
                 request = .sample
                 open(Browser(sample: true))
             }
             .help("Explore the gallery with fictional computers. No sign-in required.")
+            #endif
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: 398)
@@ -262,7 +264,7 @@ struct WorkspaceView: View {
                 }
             }
             .navigationTitle(showingGallery ? filter.title : "DeskSkiff " + appVersion)
-            .navigationSubtitle(showingGallery ? gallerySubtitle : (browser.sample ? "Offline Sample" : browser.origin))
+            .navigationSubtitle(showingGallery ? gallerySubtitle : (browser.sampleTitle ?? browser.origin))
             .toolbar {
                 if showingGallery {
                     Picker("View", selection: $listMode) {
@@ -316,7 +318,7 @@ struct WorkspaceView: View {
                 }
             }
         }
-        .onChange(of: showingGallery || browser.requiresSignIn || browser.directoryFailed, initial: true) { _, ready in
+        .onChange(of: browser.hasStartupResult, initial: true) { _, ready in
             if ready { restoring = false }
         }
         .onChange(of: browser.requiresSignIn) {
@@ -334,16 +336,18 @@ struct WorkspaceView: View {
 
     private var gallerySubtitle: String {
         let count = matches.count == 1 ? "1 machine" : "\(matches.count) machines"
-        return browser.sample ? "Offline Sample · " + count : count
+        return browser.sampleTitle.map { $0 + " · " + count } ?? count
     }
 }
 
+#if DESKSKIFF_SAMPLE
 #Preview("Offline Directory") {
     @Previewable @State var browser = Browser(sample: true)
     WorkspaceView(browser: browser)
         .frame(width: 1220, height: 730)
         .task { browser.start() }
 }
+#endif
 
 
 #Preview("Welcome") {

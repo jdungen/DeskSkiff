@@ -16,7 +16,7 @@ I kept opening Site Manager, finding the Clients page, and hunting for the same 
 
 DeskSkiff puts your paired desktops in a native Mac gallery. Search across sites, star the machines you use most, and bring an open session back to the front. Site Manager handles the remote connection. You don’t need an API key.
 
-![Offline Sample showing the three fictional computers Aurora, Ember and Quartz, with a sidebar for favorites, recent machines and open sessions](docs/images/gallery.png)
+![Gallery preview showing the three fictional computers Aurora, Ember and Quartz, with a sidebar for favorites, recent machines and open sessions](docs/images/gallery.png)
 
 ## Get started
 
@@ -26,7 +26,7 @@ The universal app runs on Apple silicon and Intel Macs with **macOS 26 or later*
 
 Quit any earlier copy, unzip the download, and drag **DeskSkiff.app** to Applications. Open it from there. Sparkle handles future updates.
 
-Choose **Help → Offline Sample** to explore the gallery with fictional machines. To connect to a real computer, you’ll need a Site Manager account with access to an already paired remote desktop.
+You’ll need a Site Manager account with access to an already paired remote desktop. The screenshot above uses fictional computers.
 
 1. To go straight to your computers on future launches, select **Remember sign-in on this Mac**. Choose **Open Site Manager** and sign in with your password and verification method.
 2. DeskSkiff looks for the **Remote Desktops** cards in Clients. The gallery opens automatically when it finds your computers.
@@ -79,11 +79,11 @@ xcodebuild -project DeskSkiff.xcodeproj -scheme DeskSkiff \
   -destination 'platform=macOS' -disableAutomaticPackageResolution test
 ```
 
-The tests use local pages and fictional data. No account or KVM hardware is required. The SwiftUI gallery and [Icon Composer project](App/AppIcon.icon) live in `App/`. WebKit discovery, viewer controls and the library live in `Core/`. Regenerate with [XcodeGen](https://github.com/yonaskolb/XcodeGen) only when changing `project.yml`.
+Debug builds include **Help → Offline Sample**. Release builds omit the sample and its data. The tests use local pages and fictional data. No account or KVM hardware is required. The SwiftUI gallery and [Icon Composer project](App/AppIcon.icon) live in `App/`. WebKit discovery, viewer controls and the library live in `Core/`. Regenerate with [XcodeGen](https://github.com/yonaskolb/XcodeGen) only when changing `project.yml`.
 
 [Release checks and signing](docs/RELEASING.md) · [Report an issue](https://github.com/omarshahine/DeskSkiff/issues/new)
 
-Please reproduce issues with **Offline Sample** when possible. Include the app build and macOS version. Keep account names, site names, addresses, viewer links and screenshots of live sessions out of public reports.
+When reporting a problem, include the app build and macOS version. Keep account names, site names, addresses, viewer links and screenshots of live sessions out of public reports.
 
 ## License
 

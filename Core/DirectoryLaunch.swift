@@ -1,30 +1,34 @@
 import Foundation
 
-// Only explicit menu requests are restored by SwiftUI. A regular window always
-// checks the current preference, including when the user has opted out since quit.
+// SwiftUI can restore an explicit menu request. A regular window checks the
+// current preference, including when the user has opted out since quit.
 enum WindowRequest: String, Codable {
-    case welcome, sample
+    case welcome
+    #if DESKSKIFF_SAMPLE
+    case sample
+    #endif
 }
 
 enum DirectoryLaunch {
     static let rememberKey = "rememberSiteManager"
 
-    case welcome, remembered, sample
+    case pending, welcome, restoring, active
 
-    init(request: WindowRequest?, defaults: UserDefaults = .standard) {
-        switch request {
-        case .welcome: self = .welcome
-        case .sample: self = .sample
-        case nil: self = defaults.bool(forKey: Self.rememberKey) ? .remembered : .welcome
-        }
-    }
-
+    // Resolve once. Changing the preference on Welcome must never start a session.
     @MainActor
-    func makeBrowser() -> Browser? {
-        switch self {
-        case .welcome: nil
-        case .remembered: Browser(sample: false, remember: true)
-        case .sample: Browser(sample: true)
+    mutating func begin(request: WindowRequest?, defaults: UserDefaults = .standard) -> Browser? {
+        guard self == .pending else { return nil }
+        #if DESKSKIFF_SAMPLE
+        if request == .sample {
+            self = .active
+            return Browser(sample: true)
         }
+        #endif
+        guard request == nil, defaults.bool(forKey: Self.rememberKey) else {
+            self = .welcome
+            return nil
+        }
+        self = .restoring
+        return Browser(sample: false, remember: true)
     }
 }

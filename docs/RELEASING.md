@@ -5,7 +5,7 @@ The app reads a [signed Sparkle feed](https://raw.githubusercontent.com/omarshah
 ## Before merging
 
 1. Increase `CURRENT_PROJECT_VERSION` in `project.yml`, check `MARKETING_VERSION`, and update [the notes](beta.md). Run `xcodegen generate` and commit the generated project, plist and dependency lockfile.
-2. Run the Xcode tests and check the offline sample, sign-in, discovery, opening a window, clipboard and updater preferences. Keep real account data out of fixtures and screenshots.
+2. Run the Xcode tests and check the offline sample in Debug. Check sign-in, discovery, opening a window, clipboard and updater preferences. Keep real account data out of fixtures and screenshots.
 3. Review the changes and pass CI. Publish only from a clean, pushed `main` whose exact commit has passed the push workflow.
 
 ## Local release environment
@@ -24,7 +24,7 @@ For the initial channel only, set `SPARKLE_BIN` to the resolved package’s `Sou
 scripts/release.sh --publish-beta
 ```
 
-The script checks the previous signed feed and requires a higher build. It archives through `asc`, exports a Developer ID app with Xcode, checks signing and entitlements, submits to Apple’s notary service, staples the ticket and checks Gatekeeper. It packages the app and licenses, then signs and verifies both the ZIP and the feed.
+The script checks the previous signed feed and requires a higher build. It archives through `asc`, exports a Developer ID app with Xcode, checks signing and entitlements, submits to Apple’s notary service, staples the ticket and checks Gatekeeper. Only the Debug app and tests define `DESKSKIFF_SAMPLE`. The script rejects an exported executable containing the offline sample interface or fixture markers. It packages the app and licenses, then signs and verifies both the ZIP and the feed.
 
 A draft GitHub prerelease holds the ZIP, checksum and appcast. The script downloads and verifies those assets before publication. It checks the public download before advancing the feed. The script never force-pushes the feed. If a step fails, inspect the local `dist/` run and any draft before retrying. Keep the last verified channel until the public ZIP passes.
 
