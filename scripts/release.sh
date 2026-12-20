@@ -8,8 +8,8 @@ export ASC_BYPASS_KEYCHAIN=1 ASC_TELEMETRY_DISABLED=1
 die() { printf '%s\n' "$*" >&2; exit 1; }
 mode="${1:-}"
 case "$mode" in
-    --init-feed|--publish-beta) ;;
-    *) die 'Use --init-feed once, or --publish-beta to publish a notarized beta.' ;;
+    --init-feed|--publish-beta|--publish-beta-for-sparkle-test) ;;
+    *) die 'Use --init-feed, --publish-beta or --publish-beta-for-sparkle-test.' ;;
 esac
 [[ "$(git remote get-url origin)" == "https://github.com/$repo.git" ||
    "$(git remote get-url origin)" == "git@github.com:$repo.git" ]] || die "Unexpected origin"
@@ -151,4 +151,8 @@ curl --proto '=https' --proto-redir '=https' -fsSL --retry 5 --retry-all-errors 
 python3 -B scripts/updates.py verify --feed "$feed" --archive "$dest/public.zip"
 publish_feed "$tag"
 printf 'Published %s build %s from %s\n' "$version" "$build" "$sha"
-scripts/install.sh "$dest/check/DeskSkiff.app"
+if [[ "$mode" == --publish-beta-for-sparkle-test ]]; then
+    echo 'Kept the previous version installed for the Sparkle upgrade test. See docs/RELEASING.md.'
+else
+    scripts/install.sh "$dest/check/DeskSkiff.app"
+fi

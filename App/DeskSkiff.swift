@@ -2,7 +2,7 @@ import SwiftUI
 import WebKit
 
 @main struct DeskSkiffApp: App {
-    private let updates = Updates()
+    private static let updates = Updates()
 
     var body: some Scene {
         WindowGroup("DeskSkiff") {
@@ -10,7 +10,17 @@ import WebKit
                 .frame(minWidth: 920, minHeight: 550)
         }
         .defaultSize(width: 1280, height: 820)
-        .commands { UpdateCommands(updates: updates) }
+        .commands {
+            AboutCommands()
+            UpdateCommands(updates: Self.updates)
+        }
+
+        Window("About DeskSkiff", id: AboutDeskSkiff.windowID) {
+            AboutDeskSkiff(prompt: .shared)
+        }
+        .windowResizability(.contentSize)
+        .defaultLaunchBehavior(.suppressed)
+        .restorationBehavior(.disabled)
     }
 }
 

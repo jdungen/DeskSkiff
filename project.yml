@@ -12,8 +12,8 @@ settings:
     CODE_SIGN_IDENTITY: "-"
     CODE_SIGN_STYLE: Manual
     GENERATE_INFOPLIST_FILE: YES
-    MARKETING_VERSION: "0.7.0"
-    CURRENT_PROJECT_VERSION: 12
+    MARKETING_VERSION: "0.7.1"
+    CURRENT_PROJECT_VERSION: 13
 targets:
   DeskSkiff:
     type: application

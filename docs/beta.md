@@ -1,4 +1,14 @@
-## DeskSkiff for macOS 26 and later
+## DeskSkiff 0.7.1 beta for macOS 26 and later
+
+Already using 0.7.0? Choose **DeskSkiff → Check for Updates…** to upgrade. Finish any live sessions before installing.
+
+### What’s new
+
+- **About DeskSkiff** now shows your version and build, with links to GitHub and the issue tracker.
+- Choose **Star DeskSkiff on GitHub** in the app menu to visit the repository. After five live sessions you may see a one-time invitation in About. No popups during a session.
+- The app shares a single Sparkle updater across its windows.
+
+### First install
 
 Download the DeskSkiff ZIP below, unzip it, and move DeskSkiff.app into Applications. Quit an older copy before opening the beta. The app is signed with Developer ID and notarized by Apple.
 

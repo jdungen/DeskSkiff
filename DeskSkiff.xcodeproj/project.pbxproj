@@ -12,11 +12,14 @@
 		15657771A9A3C519058CE525 /* Gallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE1A97CCFECD642ECB815205 /* Gallery.swift */; };
 		17FECB7484CB6A396BB24CCF /* Views.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FEFFA49778D348FDEF96DF0 /* Views.swift */; };
 		22B76801EE44BD6ACEEC6B58 /* Directory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AC5A18EE5BCCBD061BDA22E /* Directory.swift */; };
+		2D6C48E43542B3C071C16CF8 /* GitHubStarPrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = F332CE772B39F35A2E7C436A /* GitHubStarPrompt.swift */; };
 		33891A9D250D8A8EBB75CC26 /* UpdateConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0AC7BEAC7D321F4A2C243A4 /* UpdateConfiguration.swift */; };
 		4077857A7AC9111A5C698F2F /* GalleryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7609C8F250AF07A1992B6AC3 /* GalleryTests.swift */; };
+		419C3DF639EC4CA2AA635614 /* AboutDeskSkiff.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74F324B06B8CD46D81C2E5F4 /* AboutDeskSkiff.swift */; };
 		481C2CF3F42DD840909EF16E /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 8F4771CB203104AC3A93A354 /* Sparkle */; };
 		4A9EB0E6C625D9C20895C011 /* MachineLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CBF069A39004F0E9F57E8B2 /* MachineLibrary.swift */; };
 		4CC255DD04EAD6D62E5486C2 /* Directory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AC5A18EE5BCCBD061BDA22E /* Directory.swift */; };
+		5D8C5C893CA844C984FCA2FF /* GitHubStarPromptTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C962A6B53F1C5982023BEFB /* GitHubStarPromptTests.swift */; };
 		5DF61DD6052F43479D84C613 /* UpdaterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E76030054D7056DC6B44FF1 /* UpdaterTests.swift */; };
 		62FA0C2453F317F9C79D09ED /* ViewerPaste.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE379F633116FDB88A4AF81A /* ViewerPaste.swift */; };
 		63195A8916B7C91C748F9CA4 /* Browser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 575F84C4AA333467CA532909 /* Browser.swift */; };
@@ -25,6 +28,7 @@
 		AE4AE21874122878EAB86214 /* MachineLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CBF069A39004F0E9F57E8B2 /* MachineLibrary.swift */; };
 		B7076984C94D716008E4B7E5 /* Seascape.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAC9E2FD6F1F16F3F7062634 /* Seascape.swift */; };
 		BF44DE75017C34F3EEC046E9 /* ViewerPasteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 019C350EC148B0AD11C5B220 /* ViewerPasteTests.swift */; };
+		C8DB73F2992E134590B8A39B /* GitHubStarPrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = F332CE772B39F35A2E7C436A /* GitHubStarPrompt.swift */; };
 		CBBCFB650C55ED08D8649331 /* ShortcutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0019B1D20BE2A0566449EB3A /* ShortcutTests.swift */; };
 		CD27CC942D8D1D97C102762C /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = A582AD4D25017E7008A86EBB /* AppIcon.icon */; };
 		E79470334D3D0160DF6A6EA7 /* DeskSkiff.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CF68B79E45BDEA820A96A61 /* DeskSkiff.swift */; };
@@ -40,9 +44,11 @@
 		10FFF2AC9A04A61CFE53F007 /* ProbeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ProbeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		1393AAC6BBF9A2687C4422AB /* Updates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updates.swift; sourceTree = "<group>"; };
 		1FEFFA49778D348FDEF96DF0 /* Views.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views.swift; sourceTree = "<group>"; };
+		2C962A6B53F1C5982023BEFB /* GitHubStarPromptTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitHubStarPromptTests.swift; sourceTree = "<group>"; };
 		2CBF069A39004F0E9F57E8B2 /* MachineLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MachineLibrary.swift; sourceTree = "<group>"; };
 		4E76030054D7056DC6B44FF1 /* UpdaterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdaterTests.swift; sourceTree = "<group>"; };
 		575F84C4AA333467CA532909 /* Browser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Browser.swift; sourceTree = "<group>"; };
+		74F324B06B8CD46D81C2E5F4 /* AboutDeskSkiff.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutDeskSkiff.swift; sourceTree = "<group>"; };
 		7609C8F250AF07A1992B6AC3 /* GalleryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalleryTests.swift; sourceTree = "<group>"; };
 		76A907BFB1C8841C5E31220C /* ProbeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProbeTests.swift; sourceTree = "<group>"; };
 		8C77EE99331A90B31898860C /* DeskSkiff.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DeskSkiff.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -50,6 +56,7 @@
 		AE1A97CCFECD642ECB815205 /* Gallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Gallery.swift; sourceTree = "<group>"; };
 		CAC9E2FD6F1F16F3F7062634 /* Seascape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Seascape.swift; sourceTree = "<group>"; };
 		D0AC7BEAC7D321F4A2C243A4 /* UpdateConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateConfiguration.swift; sourceTree = "<group>"; };
+		F332CE772B39F35A2E7C436A /* GitHubStarPrompt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitHubStarPrompt.swift; sourceTree = "<group>"; };
 		FE379F633116FDB88A4AF81A /* ViewerPaste.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewerPaste.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -79,6 +86,7 @@
 			children = (
 				575F84C4AA333467CA532909 /* Browser.swift */,
 				0AC5A18EE5BCCBD061BDA22E /* Directory.swift */,
+				F332CE772B39F35A2E7C436A /* GitHubStarPrompt.swift */,
 				2CBF069A39004F0E9F57E8B2 /* MachineLibrary.swift */,
 				D0AC7BEAC7D321F4A2C243A4 /* UpdateConfiguration.swift */,
 				FE379F633116FDB88A4AF81A /* ViewerPaste.swift */,
@@ -91,6 +99,7 @@
 			isa = PBXGroup;
 			children = (
 				7609C8F250AF07A1992B6AC3 /* GalleryTests.swift */,
+				2C962A6B53F1C5982023BEFB /* GitHubStarPromptTests.swift */,
 				76A907BFB1C8841C5E31220C /* ProbeTests.swift */,
 				0019B1D20BE2A0566449EB3A /* ShortcutTests.swift */,
 				4E76030054D7056DC6B44FF1 /* UpdaterTests.swift */,
@@ -102,6 +111,7 @@
 		6E49C55B08BEF0C1068C17F4 /* App */ = {
 			isa = PBXGroup;
 			children = (
+				74F324B06B8CD46D81C2E5F4 /* AboutDeskSkiff.swift */,
 				A582AD4D25017E7008A86EBB /* AppIcon.icon */,
 				0CF68B79E45BDEA820A96A61 /* DeskSkiff.swift */,
 				AE1A97CCFECD642ECB815205 /* Gallery.swift */,
@@ -217,10 +227,12 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				419C3DF639EC4CA2AA635614 /* AboutDeskSkiff.swift in Sources */,
 				63195A8916B7C91C748F9CA4 /* Browser.swift in Sources */,
 				E79470334D3D0160DF6A6EA7 /* DeskSkiff.swift in Sources */,
 				22B76801EE44BD6ACEEC6B58 /* Directory.swift in Sources */,
 				15657771A9A3C519058CE525 /* Gallery.swift in Sources */,
+				C8DB73F2992E134590B8A39B /* GitHubStarPrompt.swift in Sources */,
 				4A9EB0E6C625D9C20895C011 /* MachineLibrary.swift in Sources */,
 				B7076984C94D716008E4B7E5 /* Seascape.swift in Sources */,
 				7FA0E01B2DF8143DF0DD0E78 /* UpdateConfiguration.swift in Sources */,
@@ -237,6 +249,8 @@
 				6A0ED2D8BF4ADC4CA210935B /* Browser.swift in Sources */,
 				4CC255DD04EAD6D62E5486C2 /* Directory.swift in Sources */,
 				4077857A7AC9111A5C698F2F /* GalleryTests.swift in Sources */,
+				2D6C48E43542B3C071C16CF8 /* GitHubStarPrompt.swift in Sources */,
+				5D8C5C893CA844C984FCA2FF /* GitHubStarPromptTests.swift in Sources */,
 				AE4AE21874122878EAB86214 /* MachineLibrary.swift in Sources */,
 				03F1AE4B6F1F39D830405F8B /* ProbeTests.swift in Sources */,
 				CBBCFB650C55ED08D8649331 /* ShortcutTests.swift in Sources */,
@@ -340,7 +354,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 12;
+				CURRENT_PROJECT_VERSION = 13;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -354,7 +368,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 0.7.0;
+				MARKETING_VERSION = 0.7.1;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -401,7 +415,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 12;
+				CURRENT_PROJECT_VERSION = 13;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -421,7 +435,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 0.7.0;
+				MARKETING_VERSION = 0.7.1;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

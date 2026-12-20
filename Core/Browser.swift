@@ -51,7 +51,7 @@ final class Browser: NSObject, WKNavigationDelegate, WKUIDelegate, NSWindowDeleg
     @ObservationIgnored private var clearNotice: Task<Void, Never>?
     @ObservationIgnored private var pending: Desktop?
     @ObservationIgnored private var videoCheck: Task<Void, Never>?
-    @ObservationIgnored private var recordedPlayback = false
+    @ObservationIgnored private var viewerPlayback = ViewerPlayback()
     @ObservationIgnored private let remember: Bool
     @ObservationIgnored var replaceDirectory: ((Browser) -> Void)?
     @ObservationIgnored private var revision = 0
@@ -277,7 +277,7 @@ final class Browser: NSObject, WKNavigationDelegate, WKUIDelegate, NSWindowDeleg
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         loading = false
         origin = webView.url?.host() ?? ""
-        if let popup, recordedPlayback, viewerAddress != nil, web.url == Access.clients {
+        if let popup, viewerPlayback.recorded, viewerAddress != nil, web.url == Access.clients {
             popup.close()
             return
         }
@@ -377,7 +377,7 @@ final class Browser: NSObject, WKNavigationDelegate, WKUIDelegate, NSWindowDeleg
                 let current = web.url
                 let status: Bool
                 if let launch {
-                    if recordedPlayback, current == Access.clients {
+                    if viewerPlayback.recorded, current == Access.clients {
                         popup?.close()
                         return
                     }
@@ -400,9 +400,9 @@ final class Browser: NSObject, WKNavigationDelegate, WKUIDelegate, NSWindowDeleg
                 guard !Task.isCancelled, popup != nil else { return }
                 let playing = status && !loading && web.url == current
                 if videoPlaying != playing { videoPlaying = playing }
-                if playing, !recordedPlayback, let session {
-                    recordedPlayback = true
+                if let session, viewerPlayback.recordFirstPlayback(playing: playing, sample: sample) {
                     library.record(session)
+                    GitHubStarPrompt.shared.recordSession()
                 }
                 if videoPlaying && note.hasPrefix("Opening ") { note = "" }
                 if launch == nil {

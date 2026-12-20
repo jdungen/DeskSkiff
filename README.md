@@ -52,6 +52,12 @@ DeskSkiff reads the cards rendered for your signed-in account. A device in the n
 
 **Using a passkey?** Choose **Open in Browser for Passkeys** to use your browser. That session stays in the browser. The gallery and native windows need their own sign-in inside DeskSkiff.
 
+## Star DeskSkiff on GitHub
+
+If DeskSkiff saves you time, [give it a star](https://github.com/omarshahine/DeskSkiff). You can also choose **DeskSkiff → Star DeskSkiff on GitHub**. This opens the repository in your browser, where you decide whether to click **Star**.
+
+After five live sessions, a one-time invitation appears the next time you open **About DeskSkiff**. It never interrupts a remote desktop. Closing About or choosing **No Thanks** dismisses it for good.
+
 ## Privacy and updates
 
 - The default session is private until you quit. **Remember sign-in on this Mac** also saves the names and sites of favorites and recent machines locally.

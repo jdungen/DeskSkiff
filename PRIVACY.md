@@ -14,6 +14,12 @@ The gallery reads the desktop cards on the Clients page and checks the current d
 
 Private and sample favorites and recents last until quit. The remembered profile stores favorite and recent machine names and site labels in local preferences. The list is shared across remembered windows on this Mac, including after changing accounts. Remove stars and choose **Clear Recent** before switching accounts on a shared Mac. The library stores no viewer links or screen images.
 
+## GitHub stars
+
+DeskSkiff saves a session count up to five and a flag indicating whether it has already asked for a star. These preferences apply across private and remembered windows. The counter contains no machine names, sites, timestamps or account IDs. It increments once per selected viewer when live playback starts. Sample sessions and reconnects within the window don’t count.
+
+DeskSkiff never checks your GitHub account or adds a star on your behalf. Choosing the star button opens the public repository in your browser. You can dismiss the invitation without contacting GitHub.
+
 ## Clipboard
 
 The viewer shortcut reads local plain text when you request a paste. It passes the text to Site Manager’s Clipboard control for delivery to the selected machine. A partially completed paste may leave text in the viewer’s panel. Check it before trying again. DeskSkiff doesn’t log that text, retry automatically or continuously sync clipboards.

@@ -36,6 +36,24 @@ If the release is public but the feed didn’t advance, check the current `updat
 
 After publication the script installs the verified app in `/Applications/DeskSkiff.app`. It refuses to replace a running copy at that path. Quit it before installing. For a local development build, run `scripts/install.sh` with the absolute path to the built DeskSkiff.app. The installer checks the signature, bundle ID, version and updater settings before replacing a copy. If installation fails after publication, retry only this installation step from the verified build.
 
+## Test an upgrade through Sparkle
+
+For an end-to-end test, start with an older signed beta in Applications. Run `scripts/release.sh --publish-beta-for-sparkle-test` instead of `--publish-beta`. This performs the same checks and publication steps, leaving the prior installation in place for the updater. Wait for the public feed to match the signed release asset.
+
+Build the `sparkle-cli` scheme from the pinned Sparkle source. Set `SPARKLE_CLI` to the resulting `sparkle.app/Contents/MacOS/sparkle` executable. Quit the app before the test. The [Sparkle CLI](https://sparkle-project.org/documentation/sparkle-cli/) can quit and relaunch a running app.
+
+```sh
+app=/Applications/DeskSkiff.app
+"$SPARKLE_CLI" --probe --verbose "$app"
+"$SPARKLE_CLI" --check-immediately --verbose "$app"
+python3 -B scripts/updates.py check --app "$app"
+xcrun stapler validate "$app"
+spctl --assess --type execute "$app"
+"$SPARKLE_CLI" --probe --verbose "$app"
+```
+
+The first probe must detect the new version before installing. Check the upgraded executable against the published ZIP. The final probe should exit with code 4 (no newer update). If publication succeeded but the update failed, diagnose the feed or installer before retrying. Avoid republishing an existing tag.
+
 ## Verify
 
 With `SPARKLE_BIN` set, run the local signing tests with a disposable test key. To verify an actual release, use the matching source revision and downloaded files.
